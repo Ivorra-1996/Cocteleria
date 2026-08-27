@@ -41,10 +41,10 @@ persistido en `localStorage` (`la-cripta:favoritos`), tolera modo privado.
   (`?q=` nombre, `?letra=` letra, `?ing=` ingrediente, `#trago/<id>` detalle,
   `#favoritos`). `aplicarURL` corre al montar y en `popstate` (back/forward).
   `escribirURL` usa `replaceState` para la búsqueda en vivo, `pushState` para
-  acciones (abrir detalle, letra, ingrediente).
+  acciones (abrir detalle, letra, ingrediente). `irAInicio` limpia todo.
 - `abrirDetalle(trago)` hidrata con `buscarPorId` si el objeto es "lite".
-- Si hay `detalle` → `<TragoDetalle>`; si `vista==='favoritos'` → grilla de
-  favoritos; si no → búsqueda. El `<Pie>` va siempre.
+- `<Cabecera>` y `<Pie>` van **siempre**. En el medio: `<TragoDetalle>` si hay
+  `detalle`, grilla de favoritos si `vista==='favoritos'`, si no la búsqueda.
 
 **`src/types/cocktail.ts` — tipos + helpers.** `Cocktail` (índice
 `strIngredient${number}`/`strMeasure${number}` para los 15 pares; campos de
@@ -54,12 +54,14 @@ opcionales), `SearchType`, `CocktailSearchResponse`. Helpers: `ingredientesDe`,
 `strTags` y separa CamelCase). Importar desde acá.
 
 **Componentes — `src/complementos/`** (sin estado propio salvo el form):
-- `Buscador.tsx` — `<form role="search">` + botones "Trago de la casa" (`onAzar`)
-  y "Mis tragos" (`onMisTragos`) + chips A–Z de `'abc...z'.split('')` (al clickear
-  una letra limpia `termino`). Los chips no llevan `aria-label` (un test lo asume).
-- `BarraSticky.tsx` — barra fija que aparece (`visible`) al scrollear: wordmark
-  mini + campo de búsqueda compacto atado al mismo `termino`.
-- `Pie.tsx` — footer con orla + crédito a TheCocktailDB + link al repo.
+- `Cabecera.tsx` — **header de sitio fijo** (`position: sticky`) en todas las
+  vistas: marca "La Cripta" (→ `onInicio`) + nav Buscar / Al azar / Mis tragos
+  (link activo por `enBuscar`/`enFavoritos`). Cuando `busquedaVisible` (al
+  scrollear en la vista de búsqueda) muestra además un campo compacto.
+- `Buscador.tsx` — `<form role="search">` + chips A–Z de `'abc...z'.split('')`
+  (al clickear una letra limpia `termino`). Sin `aria-label` en los chips.
+- `Pie.tsx` — footer: orla + nav (Buscar / Al azar / Mis tragos) + crédito a
+  TheCocktailDB y link al repo.
 - `ConteinerTragos.tsx` — `<ul class="grilla-tragos">` (CSS grid) con `children`.
 - `Trago.tsx` — `<li>` > `<button class="trago-card">` (toda la tarjeta es
   clickeable → `onAbrir(trago)`). `.trago-card__arte` con `clip-path: var(--arco)`

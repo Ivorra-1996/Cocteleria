@@ -64,7 +64,7 @@ src/
   types/cocktail.ts      tipos + helpers (ingredientesDe, instruccionesDe, tagsDe)
   api/cocktails.ts       buscarTragos() + buscarAlAzar()
   hooks/                 useTragos (estado de búsqueda), useDebounce
-  complementos/          Buscador, BarraSticky, Pie, ConteinerTragos, Trago, TragoDetalle, iconos
+  complementos/          Cabecera, Buscador, Pie, ConteinerTragos, Trago, TragoDetalle, iconos
   styles/                theme.css (tokens + base), tragos.css (grilla/tarjeta/detalle), body.css (fondo cripta)
 ```
 

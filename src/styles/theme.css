@@ -291,53 +291,51 @@ img {
   background: rgba(217, 164, 65, 0.12);
 }
 
-.buscador__acciones {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-3);
-}
+/* ---------- Cabecera de sitio (fija) ---------- */
 
-/* ---------- Barra sticky ---------- */
-
-.barra-sticky {
-  position: fixed;
-  inset: 0 0 auto 0;
+.cabecera {
+  position: sticky;
+  top: 0;
   z-index: 50;
-  transform: translateY(-100%);
-  transition: transform 220ms ease-out;
-  background: rgba(11, 10, 15, 0.92);
+  background: rgba(11, 10, 15, 0.9);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(6px);
 }
 
-.barra-sticky--visible {
-  transform: translateY(0);
-}
-
-.barra-sticky__inner {
+.cabecera__inner {
   max-width: 1200px;
   margin-inline: auto;
   padding: var(--space-3) var(--space-4);
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
 }
 
-.barra-sticky__marca {
+.cabecera__marca {
   font-family: var(--font-wordmark);
-  font-size: 20px;
+  font-size: 22px;
   color: var(--text);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
   white-space: nowrap;
+  transition: color 160ms ease-out;
 }
 
-.barra-sticky__campo {
+.cabecera__marca:hover {
+  color: var(--primary);
+}
+
+.cabecera__busqueda {
   position: relative;
   flex: 1;
+  min-width: 160px;
   max-width: 420px;
 }
 
-.barra-sticky__lupa {
+.cabecera__lupa {
   position: absolute;
   left: 12px;
   top: 50%;
@@ -348,7 +346,7 @@ img {
   pointer-events: none;
 }
 
-.barra-sticky input {
+.cabecera__busqueda input {
   width: 100%;
   height: 40px;
   padding: 0 var(--space-3) 0 36px;
@@ -359,10 +357,33 @@ img {
   border-radius: var(--radius-control);
 }
 
-@media (max-width: 560px) {
-  .barra-sticky__marca {
-    display: none;
-  }
+.cabecera__nav {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.cabecera__link {
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition: color 160ms ease-out, background-color 160ms ease-out;
+}
+
+.cabecera__link:hover {
+  color: var(--primary);
+}
+
+.cabecera__link--activo {
+  color: var(--primary);
+  background: rgba(217, 164, 65, 0.12);
 }
 
 /* ---------- Contador y pie ---------- */
@@ -380,6 +401,31 @@ img {
   margin-top: var(--space-12);
   padding-block: var(--space-8) var(--space-12);
   text-align: center;
+}
+
+.pie__nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.pie__nav button {
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color 160ms ease-out;
+}
+
+.pie__nav button:hover {
+  color: var(--primary);
 }
 
 .pie__texto {

@@ -8,23 +8,10 @@ interface BuscadorProps {
   termino: string;
   onTerminoChange: (valor: string) => void;
   onBuscar: (tipo: SearchType, valor: string) => void;
-  onAzar: () => void;
-  onMisTragos: () => void;
-  cantidadFavoritos: number;
   deshabilitado?: boolean;
-  cargandoAzar?: boolean;
 }
 
-const Buscador = ({
-  termino,
-  onTerminoChange,
-  onBuscar,
-  onAzar,
-  onMisTragos,
-  cantidadFavoritos,
-  deshabilitado = false,
-  cargandoAzar = false,
-}: BuscadorProps) => {
+const Buscador = ({ termino, onTerminoChange, onBuscar, deshabilitado = false }: BuscadorProps) => {
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     onBuscar('s', termino);
@@ -52,20 +39,6 @@ const Buscador = ({
           Invocar
         </button>
       </form>
-
-      <div className="buscador__acciones">
-        <button
-          type="button"
-          className="btn btn--fantasma"
-          onClick={onAzar}
-          disabled={deshabilitado || cargandoAzar}
-        >
-          {cargandoAzar ? 'Consultando…' : 'Trago de la casa'}
-        </button>
-        <button type="button" className="btn btn--fantasma" onClick={onMisTragos}>
-          Mis tragos{cantidadFavoritos > 0 ? ` (${cantidadFavoritos})` : ''}
-        </button>
-      </div>
 
       <div className="chips">
         {LETRAS.map((letra) => (

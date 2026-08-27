@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { Cocktail } from './types/cocktail';
@@ -56,11 +56,12 @@ describe('App', () => {
     expect(screen.getByText('Stir with ice.')).toBeInTheDocument();
   });
 
-  test('"Trago de la casa" abre el detalle de un cóctel al azar', async () => {
+  test('"Al azar" abre el detalle de un cóctel al azar', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole('button', { name: /trago de la casa/i }));
+    const nav = screen.getByRole('navigation', { name: 'Principal' });
+    await user.click(within(nav).getByRole('button', { name: /al azar/i }));
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Negroni' })).toBeInTheDocument();
     expect(vi.mocked(buscarAlAzar)).toHaveBeenCalled();

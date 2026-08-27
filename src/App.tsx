@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import BarraSticky from './complementos/BarraSticky';
 import Buscador from './complementos/Buscador';
+import Cabecera from './complementos/Cabecera';
 import ConteinerTragos from './complementos/ConteinerTragos';
 import Pie from './complementos/Pie';
 import Trago from './complementos/Trago';
 import TragoDetalle from './complementos/TragoDetalle';
-import { IconoAlerta, IconoChevron, IconoCopa, Orla, Tracer } from './complementos/iconos';
+import { IconoAlerta, IconoCopa, Orla, Tracer } from './complementos/iconos';
 import { buscarAlAzar, buscarPorId } from './api/cocktails';
 import { useDebounce } from './hooks/useDebounce';
 import { useFavoritos } from './hooks/useFavoritos';
@@ -35,8 +35,7 @@ function leerURL(): EstadoURL {
 }
 
 function escribirURL(e: Partial<EstadoURL>, reemplazar = false) {
-  const actual = leerURL();
-  const s = { ...actual, ...e };
+  const s = { ...leerURL(), ...e };
   const p = new URLSearchParams();
   if (s.q) p.set('q', s.q);
   else if (s.letra) p.set('letra', s.letra);
@@ -69,9 +68,9 @@ function App() {
   const [termino, setTermino] = useState('');
   const [detalle, setDetalle] = useState<Cocktail | null>(null);
   const [vista, setVista] = useState<Vista>('buscar');
-  const [cargandoAzar, setCargandoAzar] = useState(false);
-  const [stickyVisible, setStickyVisible] = useState(false);
+  const [busquedaEnCabecera, setBusquedaEnCabecera] = useState(false);
   const centinelaRef = useRef<HTMLDivElement>(null);
+  const azarEnCurso = useRef(false);
 
   // ---- Deep-link: la URL refleja búsqueda + trago abierto ----
   const aplicarURL = useCallback(async () => {
@@ -85,11 +84,7 @@ function App() {
     } else if (ing) {
       void buscarPorIngrediente(ing);
     }
-    if (tragoId) {
-      setDetalle(await buscarPorId(tragoId).catch(() => null));
-    } else {
-      setDetalle(null);
-    }
+    setDetalle(tragoId ? await buscarPorId(tragoId).catch(() => null) : null);
   }, [buscar, buscarPorIngrediente]);
 
   useEffect(() => {
@@ -108,14 +103,14 @@ function App() {
     escribirURL({ q: t, letra: '', ing: '' }, true);
   }, [terminoDebounced, buscar]);
 
-  // ---- Barra sticky ----
+  // ---- El buscador compacto aparece en la cabecera al scrollear ----
   useEffect(() => {
     const el = centinelaRef.current;
     if (!el) {
-      setStickyVisible(false);
+      setBusquedaEnCabecera(false);
       return;
     }
-    const obs = new IntersectionObserver(([e]) => setStickyVisible(!e.isIntersecting));
+    const obs = new IntersectionObserver(([e]) => setBusquedaEnCabecera(!e.isIntersecting));
     obs.observe(el);
     return () => obs.disconnect();
   }, [detalle, vista]);
@@ -142,15 +137,29 @@ function App() {
     [buscar],
   );
 
+  const irAInicio = useCallback(() => {
+    setVista('buscar');
+    setDetalle(null);
+    setTermino('');
+    escribirURL({ q: '', letra: '', ing: '', tragoId: undefined, fav: false });
+  }, []);
+
+  const irAFavoritos = useCallback(() => {
+    setDetalle(null);
+    setVista('favoritos');
+    escribirURL({ fav: true, q: '', letra: '', ing: '', tragoId: undefined });
+  }, []);
+
   const tragoAlAzar = useCallback(async () => {
-    setCargandoAzar(true);
+    if (azarEnCurso.current) return;
+    azarEnCurso.current = true;
     try {
       const t = await buscarAlAzar();
-      if (t) void abrirDetalle(t);
+      if (t) await abrirDetalle(t);
     } catch {
-      /* el botón vuelve a habilitarse */
+      /* silencioso: el usuario puede reintentar */
     } finally {
-      setCargandoAzar(false);
+      azarEnCurso.current = false;
     }
   }, [abrirDetalle]);
 
@@ -164,16 +173,6 @@ function App() {
     },
     [buscarPorIngrediente],
   );
-
-  const irAFavoritos = useCallback(() => {
-    setVista('favoritos');
-    escribirURL({ fav: true, q: '', letra: '', ing: '' });
-  }, []);
-
-  const volverDeFavoritos = useCallback(() => {
-    setVista('buscar');
-    escribirURL({ fav: false }, true);
-  }, []);
 
   function resultados() {
     if (cargando) return <SkeletonGrilla />;
@@ -232,6 +231,19 @@ function App() {
         </defs>
       </svg>
 
+      <Cabecera
+        enBuscar={vista === 'buscar' && !detalle}
+        enFavoritos={vista === 'favoritos'}
+        busquedaVisible={busquedaEnCabecera && !detalle && vista === 'buscar'}
+        termino={termino}
+        cantidadFavoritos={favoritos.length}
+        onInicio={irAInicio}
+        onAzar={tragoAlAzar}
+        onMisTragos={irAFavoritos}
+        onTerminoChange={setTermino}
+        onBuscar={onBuscar}
+      />
+
       {detalle ? (
         <TragoDetalle
           trago={detalle}
@@ -242,10 +254,6 @@ function App() {
         />
       ) : vista === 'favoritos' ? (
         <section className="favoritos">
-          <button type="button" className="detalle__volver" onClick={volverDeFavoritos}>
-            <IconoChevron />
-            Volver a la búsqueda
-          </button>
           <header className="encabezado">
             <div className="encabezado__inner">
               <h1 className="encabezado__wordmark encabezado__wordmark--chico">Mis tragos</h1>
@@ -270,14 +278,6 @@ function App() {
         </section>
       ) : (
         <>
-          <BarraSticky
-            visible={stickyVisible}
-            termino={termino}
-            onTerminoChange={setTermino}
-            onBuscar={onBuscar}
-            deshabilitado={cargando}
-          />
-
           <header className="encabezado">
             <Tracer className="encabezado__tracer" />
             <div className="encabezado__inner">
@@ -295,11 +295,7 @@ function App() {
             termino={termino}
             onTerminoChange={setTermino}
             onBuscar={onBuscar}
-            onAzar={tragoAlAzar}
-            onMisTragos={irAFavoritos}
-            cantidadFavoritos={favoritos.length}
             deshabilitado={cargando}
-            cargandoAzar={cargandoAzar}
           />
 
           <main className="zona-resultados" aria-live="polite" aria-busy={cargando}>
@@ -308,7 +304,7 @@ function App() {
         </>
       )}
 
-      <Pie />
+      <Pie onInicio={irAInicio} onAzar={tragoAlAzar} onMisTragos={irAFavoritos} />
     </div>
   );
 }
