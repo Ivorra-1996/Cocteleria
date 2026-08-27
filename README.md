@@ -3,8 +3,6 @@
 Buscador de tragos hecho con React + TypeScript. Consume la API pública de
 [TheCocktailDB](https://www.thecocktaildb.com/api.php).
 
-Parcial 2 de Interfaces de Usuario.
-
 ## Funcionalidad
 
 - Búsqueda **por nombre** (en vivo, con debounce), **por letra** (A–Z) o

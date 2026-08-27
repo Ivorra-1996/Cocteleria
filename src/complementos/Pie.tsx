@@ -29,7 +29,7 @@ const Pie = ({ onInicio, onAzar, onMisTragos }: PieProps) => (
       <a href="https://www.thecocktaildb.com" target="_blank" rel="noreferrer">
         TheCocktailDB
       </a>
-      {' · Parcial 2 — Interfaces de Usuario · '}
+      {' · '}
       <a
         href="https://github.com/Ivorra-1996/parcial-2-Interfaces"
         target="_blank"
