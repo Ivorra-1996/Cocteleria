@@ -26,3 +26,8 @@ coverage
 .env
 .env.local
 .env.*.local
+
+# Canvas de diseño: el .html publicado se regenera con la skill `design`
+# desde los .dc.html + canvas.json — no se versiona (≈2 MB).
+design-canvas/*.html
+!design-canvas/*.dc.html

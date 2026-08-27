@@ -1,0 +1,274 @@
+/* ============================================================
+   La Cripta — tokens + base. Ver design-system/la-cripta/MASTER.md
+   Dirección: cripta / gótico. Casi negro + luz de vela ámbar.
+   ============================================================ */
+
+:root {
+  /* Color */
+  --bg: #0b0a0f; /* tinta — fondo base */
+  --surface: #121019; /* cripta — tarjeta */
+  --surface-2: #1b1723; /* nicho — elevado / hover */
+  --border: rgba(236, 231, 221, 0.1);
+  --text: #ece7dd; /* hueso */
+  --text-muted: #9a9186; /* ceniza */
+  --primary: #d9a441; /* oro — CTA, foco, activo */
+  --primary-hover: #f0bf6a;
+  --on-primary: #0b0a0f; /* texto sobre oro */
+  --accent: #6366f1; /* índigo — realces puntuales */
+  --danger: #b1382f; /* sangre */
+  --focus-ring: #f0bf6a;
+
+  /* Tipografía */
+  --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+  --font-sans: 'EB Garamond', Georgia, 'Times New Roman', serif;
+  --font-wordmark: 'UnifrakturCook', 'Cinzel', Georgia, serif;
+
+  /* Radios / sombra — el gótico es angular */
+  --radius-card: 2px;
+  --radius-control: 2px;
+  --shadow-rest: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-raised: 0 14px 34px rgba(0, 0, 0, 0.5);
+
+  /* Arco ojival — recorte del arte (forma en App.tsx: <clipPath id="arco-trago">) */
+  --arco: url(#arco-trago);
+
+  /* Espaciado (escala 4/8) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  margin: 0;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* Foco visible y consistente en todo lo interactivo */
+:where(a, button, input, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---------- Layout ---------- */
+
+.contenedor {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .contenedor {
+    padding-inline: var(--space-6);
+  }
+}
+
+/* ---------- Cabecera ---------- */
+
+.encabezado {
+  position: relative;
+  text-align: center;
+  padding-block: var(--space-12) var(--space-8);
+}
+
+.encabezado__tracer {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 230px;
+  height: 252px;
+  color: var(--primary);
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+.encabezado__inner {
+  position: relative;
+}
+
+.encabezado__eyebrow {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.encabezado__wordmark {
+  font-family: var(--font-wordmark);
+  font-weight: 700;
+  font-size: clamp(3rem, 12vw, 5.5rem);
+  color: var(--text);
+  text-shadow: 0 0 32px rgba(217, 164, 65, 0.22);
+}
+
+.encabezado__tagline {
+  margin: var(--space-3) 0 0;
+  font-style: italic;
+  color: var(--text-muted);
+  font-size: 18px;
+}
+
+.orla {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-6);
+  color: var(--primary);
+}
+
+/* ---------- Barra de búsqueda ---------- */
+
+.buscador {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.barra-busqueda {
+  display: flex;
+  gap: var(--space-2);
+  width: min(100%, 540px);
+}
+
+.barra-busqueda__campo {
+  position: relative;
+  flex: 1;
+}
+
+.barra-busqueda__lupa {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.barra-busqueda input {
+  width: 100%;
+  height: 52px;
+  padding: 0 var(--space-4) 0 44px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+
+.barra-busqueda input::placeholder {
+  color: var(--text-muted);
+}
+
+/* ---------- Botones y chips ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 var(--space-6);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--on-primary);
+  background: linear-gradient(180deg, var(--primary-hover), var(--primary));
+  border: 1px solid var(--primary-hover);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition: filter 180ms ease-out, transform 180ms ease-out;
+}
+
+.btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  max-width: 640px;
+}
+
+.chip {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition: background-color 160ms ease-out, border-color 160ms ease-out,
+    color 160ms ease-out;
+}
+
+.chip:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

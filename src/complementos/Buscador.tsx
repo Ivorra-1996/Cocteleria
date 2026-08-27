@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react';
 import type { SearchType } from '../types/cocktail';
-import '../styles/botones.css';
+import { IconoLupa } from './iconos';
 
 const LETRAS = 'abcdefghijklmnopqrstuvwxyz'.split('');
 
@@ -18,30 +18,29 @@ const Buscador = ({ termino, onTerminoChange, onBuscar, deshabilitado = false }:
   };
 
   return (
-    <>
-      <div className="d-flex flex-wrap">
-        <form className="mx-auto d-block" onSubmit={onSubmit}>
+    <div className="buscador">
+      <form className="barra-busqueda" onSubmit={onSubmit} role="search">
+        <div className="barra-busqueda__campo">
+          <IconoLupa className="barra-busqueda__lupa" />
           <input
             type="text"
-            placeholder="Buscar..."
-            aria-label="Buscar trago por nombre"
+            placeholder="Invocá un trago por su nombre…"
+            aria-label="Buscar un trago por nombre"
             value={termino}
             onChange={(e) => onTerminoChange(e.target.value)}
             required
           />
-          <button className="btn btn-warning" type="submit" disabled={deshabilitado}>
-            Buscar
-          </button>
-        </form>
-      </div>
+        </div>
+        <button className="btn" type="submit" disabled={deshabilitado}>
+          Invocar
+        </button>
+      </form>
 
-      <br />
-
-      <div className="text-center">
+      <div className="chips">
         {LETRAS.map((letra) => (
           <button
             key={letra}
-            className="btn btn-warning"
+            className="chip"
             type="button"
             onClick={() => onBuscar('f', letra)}
             disabled={deshabilitado}
@@ -50,7 +49,7 @@ const Buscador = ({ termino, onTerminoChange, onBuscar, deshabilitado = false }:
           </button>
         ))}
       </div>
-    </>
+    </div>
   );
 };
 

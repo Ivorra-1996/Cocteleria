@@ -5,8 +5,8 @@ import App from './App';
 describe('App', () => {
   test('muestra el título y el buscador', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: /el pipex/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /buscar/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /la cripta/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /invocar/i })).toBeInTheDocument();
   });
 
   test('renderiza un botón por cada letra del abecedario', () => {

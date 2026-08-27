@@ -1,0 +1,129 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=UnifrakturCook:wght@700&display=swap');
+
+    :root{
+      --tinta:#0b0a0f;--cripta:#121019;--nicho:#1b1723;--linea:rgba(236,231,221,.10);
+      --hueso:#ece7dd;--ceniza:#9a9186;--oro:#d9a441;--oro-vivo:#f0bf6a;--sangre-viva:#b1382f;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--tinta);color:var(--hueso);font-family:'EB Garamond',Georgia,serif;font-size:17px;line-height:1.6}
+    h1,h2,h3{font-family:'Cinzel',Georgia,serif;margin:0;letter-spacing:.04em;line-height:1.15}
+    a{color:var(--oro)} a:hover{color:var(--oro-vivo)}
+
+    .rotulo{
+      font-family:'Cinzel',Georgia,serif;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--oro);
+      display:flex;align-items:center;gap:14px;margin-bottom:18px;
+    }
+    .rotulo::before{content:"";flex:none;width:7px;height:7px;transform:rotate(45deg);border:1px solid var(--oro)}
+    .rotulo::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(217,164,65,.4),rgba(217,164,65,0))}
+
+    .marco{border:1px solid var(--linea);border-radius:2px;background:rgba(18,16,25,.5);padding:34px}
+
+    .card-esq > .fantasma:first-child{
+      clip-path:polygon(0 100%,0 34%,7% 21%,20% 11%,36% 3%,50% 0,64% 3%,80% 11%,93% 21%,100% 34%,100% 100%);
+    }
+
+    .estado{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:44px 16px;color:var(--ceniza)}
+    .estado h3{font-size:22px;color:var(--hueso)}
+    .estado p{margin:0;max-width:40ch}
+
+    .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+
+    @keyframes brillo{from{background-position:-200% 0}to{background-position:200% 0}}
+    .fantasma{background:linear-gradient(90deg,var(--cripta) 25%,var(--nicho) 40%,var(--cripta) 63%);background-size:200% 100%;animation:brillo 1.6s ease-in-out infinite}
+    .card-esq{border:1px solid var(--linea);border-radius:2px;overflow:hidden;background:var(--cripta)}
+    @media (prefers-reduced-motion: reduce){*{animation-duration:.001ms!important}}
+  </style>
+</helmet>
+
+<div style="max-width:1060px;margin:0 auto;padding:56px 40px 64px">
+
+  <header style="text-align:center;margin-bottom:44px">
+    <p style="margin:0 0 8px;font-family:'Cinzel',Georgia,serif;font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--oro)">La Cripta</p>
+    <h1 style="font-size:34px;color:var(--hueso)">Estados de la carta</h1>
+    <div style="display:flex;justify-content:center;margin-top:16px">
+      <svg width="260" height="22" viewBox="0 0 260 22" fill="none" aria-hidden="true">
+        <path d="M6 11H94" stroke="rgba(217,164,65,.42)"></path>
+        <path d="M166 11H254" stroke="rgba(217,164,65,.42)"></path>
+        <circle cx="106" cy="11" r="3" stroke="#d9a441"></circle>
+        <circle cx="154" cy="11" r="3" stroke="#d9a441"></circle>
+        <path d="M130 1.5c1.8 3.4 4.6 6.2 8 8-3.4 1.8-6.2 4.6-8 8-1.8-3.4-4.6-6.2-8-8 3.4-1.8 6.2-4.6 8-8z" fill="rgba(217,164,65,.14)" stroke="#d9a441"></path>
+      </svg>
+    </div>
+  </header>
+
+  <section style="margin-bottom:44px">
+    <div class="rotulo">Cargando</div>
+    <div class="marco">
+      <div class="grid3">
+        <div class="card-esq">
+          <div class="fantasma" style="aspect-ratio:4/3"></div>
+          <div style="padding:18px 20px 24px;display:flex;flex-direction:column;gap:12px">
+            <div class="fantasma" style="height:18px;width:58%;border-radius:2px"></div>
+            <div class="fantasma" style="height:12px;width:92%;border-radius:2px"></div>
+            <div class="fantasma" style="height:12px;width:68%;border-radius:2px"></div>
+          </div>
+        </div>
+        <div class="card-esq">
+          <div class="fantasma" style="aspect-ratio:4/3"></div>
+          <div style="padding:18px 20px 24px;display:flex;flex-direction:column;gap:12px">
+            <div class="fantasma" style="height:18px;width:64%;border-radius:2px"></div>
+            <div class="fantasma" style="height:12px;width:88%;border-radius:2px"></div>
+            <div class="fantasma" style="height:12px;width:72%;border-radius:2px"></div>
+          </div>
+        </div>
+        <div class="card-esq">
+          <div class="fantasma" style="aspect-ratio:4/3"></div>
+          <div style="padding:18px 20px 24px;display:flex;flex-direction:column;gap:12px">
+            <div class="fantasma" style="height:18px;width:52%;border-radius:2px"></div>
+            <div class="fantasma" style="height:12px;width:90%;border-radius:2px"></div>
+            <div class="fantasma" style="height:12px;width:64%;border-radius:2px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="margin-bottom:44px">
+    <div class="rotulo">Sin resultados</div>
+    <div class="marco">
+      <div class="estado">
+        <svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="#9a9186" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 8h20l-3 13a7 7 0 0 1-14 0Z"></path><path d="M24 34v6"></path><path d="M16 40h16"></path>
+        </svg>
+        <h3>Ni las sombras lo conocen</h3>
+        <p>Probá con «negroni» o «margarita»… o elegí otra letra.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="rotulo">Error</div>
+    <div class="marco">
+      <div class="estado">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#b1382f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3 2 20h20L12 3Z"></path><path d="M12 10v5"></path><path d="M12 18h.01"></path>
+        </svg>
+        <h3>El ritual falló</h3>
+        <p>No se pudo abrir el grimorio. La cripta quedó en silencio.</p>
+        <button type="button"
+          style="margin-top:6px;height:46px;padding:0 22px;font-family:'Cinzel',Georgia,serif;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--oro);background:transparent;border:1px solid var(--oro);border-radius:2px;cursor:pointer">
+          Reintentar
+        </button>
+      </div>
+    </div>
+  </section>
+
+</div>
+</x-dc>
+</body>
+</html>

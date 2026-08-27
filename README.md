@@ -1,4 +1,4 @@
-# Coctelería "El Pipex"
+# Coctelería "La Cripta"
 
 Buscador de tragos hecho con React + TypeScript. Consume la API pública de
 [TheCocktailDB](https://www.thecocktaildb.com/api.php) y muestra los resultados
@@ -10,9 +10,16 @@ Parcial 2 de Interfaces de Usuario.
 
 - React 18 + TypeScript
 - [Vite](https://vite.dev/) como bundler y dev server
-- Bootstrap 5.1.3 (por CDN, en `index.html`)
+- CSS propio con tokens (`src/styles/theme.css`), sin framework. Dirección
+  visual **cripta / gótico**: fuentes UnifrakturCook + Cinzel + EB Garamond
+  (Google Fonts), paleta casi negra con acento ámbar.
 - [Vitest](https://vitest.dev/) + React Testing Library
 - ESLint (config plana, `typescript-eslint`)
+
+El sistema de diseño (paleta, tipografía, ornamento, componentes, reglas de
+accesibilidad) está documentado en
+[design-system/la-cripta/MASTER.md](design-system/la-cripta/MASTER.md).
+Los mockups góticos con prototipo clickeable viven en `design-canvas/`.
 
 ## Requisitos
 
@@ -40,15 +47,14 @@ npm run dev     # dev server en http://localhost:5173
 
 ```
 index.html              punto de entrada de Vite (carga /src/main.tsx)
-public/img/bar1.jpg      imagen de fondo (referida desde src/styles/body.css)
 src/
   main.tsx               monta <App> en #root
   App.tsx                arma la pantalla y conecta el hook con los componentes
   types/cocktail.ts      tipos de la API (Cocktail, SearchType, ...)
   api/cocktails.ts       buscarTragos(): única función que habla con la API
-  hooks/useTragos.ts     estado de la búsqueda: tragos + cargando + error
-  complementos/          Buscador, ConteinerTragos, Trago (presentacionales)
-  styles/                CSS por componente + body.css (fondo)
+  hooks/useTragos.ts     estado de la búsqueda: tragos, cargando, error, reintentar
+  complementos/          Buscador, ConteinerTragos, Trago, iconos (presentacionales)
+  styles/                theme.css (tokens + base), tragos.css (grilla/tarjeta), body.css (fondo cripta)
 ```
 
 ## Cómo funciona la búsqueda
@@ -59,9 +65,13 @@ src/
 - **Por nombre** (`?s=`): el campo de texto del formulario.
 - **Por primera letra** (`?f=`): los botones A–Z.
 
-`useTragos` llama a esa función, guarda la lista (o `[]`), y expone `cargando` y
-`error` para que `App` muestre el estado. Cada resultado se renderiza como un
-componente `<Trago>` dentro de `<ConteinerTragos>`.
+`useTragos` llama a esa función, guarda la lista (o `[]`), y expone `cargando`,
+`error` y `reintentar`. Según eso `App` muestra: skeletons mientras carga, un
+estado de error con botón *Reintentar*, un estado vacío (inicial o "sin
+resultados"), o la grilla de `<Trago>` dentro de `<ConteinerTragos>`.
+
+Cada tarjeta es un botón: al clickearla se abre `<TragoDetalle>`, un modal con
+la imagen grande, los ingredientes con sus medidas y la preparación.
 
 ## Deploy en Vercel
 

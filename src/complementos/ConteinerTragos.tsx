@@ -5,7 +5,7 @@ interface ConteinerTragosProps {
 }
 
 const ConteinerTragos = ({ children }: ConteinerTragosProps) => (
-  <div className="d-flex flex-wrap justify-content-evenly">{children}</div>
+  <ul className="grilla-tragos">{children}</ul>
 );
 
 export default ConteinerTragos;

@@ -1,0 +1,413 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=UnifrakturCook:wght@700&display=swap');
+
+    :root{
+      --tinta:#0b0a0f;
+      --cripta:#121019;
+      --nicho:#1b1723;
+      --linea:rgba(236,231,221,.10);
+      --hueso:#ece7dd;
+      --ceniza:#9a9186;
+      --oro:#d9a441;
+      --oro-vivo:#f0bf6a;
+      --sangre:#8a1f1a;
+      --sangre-viva:#b1382f;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;background:var(--tinta);color:var(--hueso);
+      font-family:'EB Garamond',Georgia,'Times New Roman',serif;
+      font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;
+    }
+    h1,h2,h3{font-family:'Cinzel',Georgia,serif;line-height:1.15;margin:0;letter-spacing:.04em}
+    a{color:var(--oro)} a:hover{color:var(--oro-vivo)}
+    img{display:block;max-width:100%}
+
+    .wordmark{font-family:'UnifrakturCook','Cinzel',serif;font-weight:700}
+
+    .btn-oro{
+      display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 26px;
+      font-family:'Cinzel',Georgia,serif;font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+      color:var(--tinta);background:linear-gradient(180deg,var(--oro-vivo),var(--oro));
+      border:1px solid var(--oro-vivo);border-radius:2px;cursor:pointer;transition:filter .16s;
+    }
+    .btn-oro:hover{filter:brightness(1.08)}
+    .btn-fantasma{
+      display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 22px;
+      font-family:'Cinzel',Georgia,serif;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+      color:var(--oro);background:transparent;border:1px solid var(--oro);border-radius:2px;cursor:pointer;transition:background .16s;
+    }
+    .btn-fantasma:hover{background:rgba(217,164,65,.12)}
+
+    .chip{
+      min-width:44px;min-height:44px;padding:0 8px;
+      font-family:'Cinzel',Georgia,serif;font-size:14px;letter-spacing:.06em;text-transform:uppercase;
+      color:var(--hueso);background:var(--cripta);border:1px solid var(--linea);border-radius:2px;cursor:pointer;
+      transition:border-color .16s,color .16s,background .16s;
+    }
+    .chip:hover{border-color:var(--oro);color:var(--oro)}
+    .chip--activa{border-color:var(--oro);background:rgba(217,164,65,.16);color:var(--oro)}
+
+    .carta{
+      display:flex;flex-direction:column;text-align:left;padding:0;cursor:pointer;color:inherit;font:inherit;
+      background:var(--cripta);border:1px solid var(--linea);border-radius:2px;overflow:hidden;
+      transition:transform .18s ease-out,border-color .18s ease-out,box-shadow .18s ease-out;
+    }
+    .carta:hover{transform:translateY(-3px);border-color:var(--oro);box-shadow:0 14px 34px rgba(0,0,0,.5)}
+    .carta__arte{
+      position:relative;
+      aspect-ratio:4/3;display:grid;place-items:center;padding:24px 22px 16px;
+      background:radial-gradient(circle at 50% 38%, var(--nicho), var(--tinta) 78%);
+      clip-path:polygon(0 100%,0 34%,7% 21%,20% 11%,36% 3%,50% 0,64% 3%,80% 11%,93% 21%,100% 34%,100% 100%);
+    }
+    .carta__arco{position:absolute;left:9px;right:9px;top:7px;bottom:0;pointer-events:none}
+
+    /* Ornamento gótico */
+    .filis{position:absolute;width:40px;height:40px;pointer-events:none;color:rgba(217,164,65,.5)}
+    .capitular::first-letter{
+      font-family:'UnifrakturCook','Cinzel',serif;font-size:3.1em;line-height:.72;
+      float:left;margin:.06em .14em 0 0;color:var(--oro);
+    }
+    .carta__cuerpo{display:flex;flex-direction:column;gap:10px;padding:18px 20px 22px}
+    .carta__titulo{font-size:21px;font-weight:600;color:var(--hueso)}
+    .carta__meta{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+    .carta__meta li{
+      font-family:'Cinzel',Georgia,serif;font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+      color:var(--ceniza);border:1px solid var(--linea);border-radius:999px;padding:3px 10px;
+    }
+    .carta__texto{
+      margin:0;color:var(--ceniza);font-size:15px;
+      display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;
+    }
+
+    .estado{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:72px 16px;color:var(--ceniza)}
+    .estado h3{font-size:22px;color:var(--hueso)}
+    .estado p{margin:0;max-width:38ch}
+
+    @keyframes brillo{from{background-position:-200% 0}to{background-position:200% 0}}
+    .fantasma{background:linear-gradient(90deg,var(--cripta) 25%,var(--nicho) 40%,var(--cripta) 63%);background-size:200% 100%;animation:brillo 1.6s ease-in-out infinite}
+
+    @media (prefers-reduced-motion: reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+  </style>
+</helmet>
+
+<div style="position:relative;min-height:100%;padding-bottom:80px;overflow:hidden">
+
+  <!-- Atmósfera: vela, viñeta, grano -->
+  <div style="position:absolute;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(120% 70% at 50% -6%, rgba(217,164,65,.12), transparent 46%),
+      radial-gradient(150% 120% at 50% 62%, transparent 28%, rgba(0,0,0,.62) 100%);"></div>
+  <div style="position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.05;mix-blend-mode:soft-light;
+    background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E&quot;);"></div>
+
+  <div style="position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 40px">
+
+    <!-- Encabezado -->
+    <header style="position:relative;text-align:center;padding:64px 0 26px">
+      <svg width="230" height="252" viewBox="0 0 230 252" fill="none" stroke="#d9a441" stroke-width="1.1" aria-hidden="true"
+        style="position:absolute;top:30px;left:50%;transform:translateX(-50%);opacity:.1;pointer-events:none">
+        <path d="M12 250 V76 A103 103 0 0 1 218 76 V250"></path>
+        <path d="M115 250 V102"></path>
+        <path d="M32 160 V102 A55 55 0 0 1 115 102"></path>
+        <path d="M198 160 V102 A55 55 0 0 1 115 102"></path>
+        <circle cx="115" cy="64" r="19"></circle>
+        <path d="M115 45c7 12 7 26 0 38c-7-12-7-26 0-38z"></path>
+        <path d="M96 64c12-7 26-7 38 0c-12 7-26 7-38 0z"></path>
+      </svg>
+      <div style="position:relative">
+        <p style="margin:0 0 10px;font-family:'Cinzel',Georgia,serif;font-size:13px;letter-spacing:.34em;text-transform:uppercase;color:var(--oro)">Coctelería</p>
+        <h1 class="wordmark" style="font-size:96px;font-weight:700;color:var(--hueso);text-shadow:0 0 32px rgba(217,164,65,.22)">La Cripta</h1>
+        <p style="margin:12px 0 0;font-style:italic;color:var(--ceniza);font-size:18px">Encontrá tu elixir de medianoche</p>
+        <div style="display:flex;justify-content:center;margin-top:22px">
+          <svg width="300" height="22" viewBox="0 0 300 22" fill="none" aria-hidden="true">
+            <path d="M6 11H114" stroke="rgba(217,164,65,.42)"></path>
+            <path d="M186 11H294" stroke="rgba(217,164,65,.42)"></path>
+            <circle cx="126" cy="11" r="3" stroke="#d9a441"></circle>
+            <circle cx="174" cy="11" r="3" stroke="#d9a441"></circle>
+            <path d="M150 1.5c1.8 3.4 4.6 6.2 8 8-3.4 1.8-6.2 4.6-8 8-1.8-3.4-4.6-6.2-8-8 3.4-1.8 6.2-4.6 8-8z" fill="rgba(217,164,65,.14)" stroke="#d9a441"></path>
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- Buscador -->
+    <form onSubmit="{{ onSubmit }}" role="search" style="display:flex;flex-direction:column;gap:22px;align-items:center;margin-bottom:8px">
+      <div style="display:flex;gap:10px;width:min(100%,540px)">
+        <div style="position:relative;flex:1">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9a9186" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"
+            style="position:absolute;left:15px;top:50%;transform:translateY(-50%)">
+            <circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input type="text" value="{{ query }}" onChange="{{ onQuery }}"
+            placeholder="Invocá un trago por su nombre…" aria-label="Buscar un trago por nombre"
+            style="width:100%;height:52px;padding:0 16px 0 44px;font-family:'EB Garamond',Georgia,serif;font-size:17px;color:var(--hueso);background:var(--cripta);border:1px solid var(--linea);border-radius:2px;outline-offset:2px">
+        </div>
+        <button type="submit" class="btn-oro">Invocar</button>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:620px">
+        <sc-for list="{{ letras }}" as="l" hint-placeholder-count="26">
+          <button type="button" class="chip {{ l.cls }}" onClick="{{ l.pick }}">{{ l.c }}</button>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{ hayFiltro }}" hint-placeholder-val="{{ true }}">
+        <button type="button" onClick="{{ verTodos }}"
+          style="background:none;border:0;color:var(--ceniza);font-family:'Cinzel',Georgia,serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;text-decoration:underline;text-underline-offset:4px">
+          Ver toda la carta
+        </button>
+      </sc-if>
+    </form>
+
+    <!-- Resultados -->
+    <main aria-live="polite" style="padding-top:34px">
+
+      <sc-if value="{{ cargando }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px">
+          <sc-for list="{{ skeletons }}" as="s" hint-placeholder-count="6">
+            <div style="border:1px solid var(--linea);border-radius:2px;overflow:hidden;background:var(--cripta)">
+              <div class="fantasma" style="aspect-ratio:4/3"></div>
+              <div style="padding:18px 20px 24px;display:flex;flex-direction:column;gap:12px">
+                <div class="fantasma" style="height:18px;width:60%;border-radius:2px"></div>
+                <div class="fantasma" style="height:12px;width:90%;border-radius:2px"></div>
+                <div class="fantasma" style="height:12px;width:70%;border-radius:2px"></div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ error }}" hint-placeholder-val="{{ false }}">
+        <div class="estado">
+          <svg class="estado__icono" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#b1382f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3 2 20h20L12 3Z"></path><path d="M12 10v5"></path><path d="M12 18h.01"></path>
+          </svg>
+          <h3>El ritual falló</h3>
+          <p>No se pudo abrir el grimorio. La cripta quedó en silencio.</p>
+          <button type="button" class="btn-fantasma" onClick="{{ reintentar }}" style="margin-top:6px">Reintentar</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ vacioInicial }}" hint-placeholder-val="{{ false }}">
+        <div class="estado">
+          <svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="#9a9186" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 8h20l-3 13a7 7 0 0 1-14 0Z"></path><path d="M24 34v6"></path><path d="M16 40h16"></path>
+          </svg>
+          <h3>Abrí el grimorio</h3>
+          <p>Buscá un trago por su nombre o elegí una inicial del abecedario.</p>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ vacioBuscado }}" hint-placeholder-val="{{ false }}">
+        <div class="estado">
+          <svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="#9a9186" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 8h20l-3 13a7 7 0 0 1-14 0Z"></path><path d="M24 34v6"></path><path d="M16 40h16"></path>
+          </svg>
+          <h3>Ni las sombras lo conocen</h3>
+          <p>Probá con «negroni» o «margarita»… o elegí otra letra.</p>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ hayResultados }}" hint-placeholder-val="{{ true }}">
+        <ul style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;list-style:none;margin:0;padding:0">
+          <sc-for list="{{ lista }}" as="item" hint-placeholder-count="6">
+            <li style="display:flex">
+              <button class="carta" onClick="{{ item.abrir }}" style="flex:1">
+                <div class="carta__arte">
+                  <svg class="carta__arco" viewBox="0 0 100 78" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                    <path d="M1 78 V32 C1 14 22 3 50 3 C78 3 99 14 99 32 V78" stroke="rgba(217,164,65,.4)" stroke-width="1" vector-effect="non-scaling-stroke"></path>
+                  </svg>
+                  <svg viewBox="0 0 120 128" width="60%" aria-hidden="true" style="position:relative">
+                    <path d="M28 30 H92 A32 30 0 0 1 28 30 Z" fill="{{ item.color }}" opacity="0.92"></path>
+                    <path d="M22 26 H98 A38 36 0 0 1 22 26 Z" fill="none" stroke="#d9c9a8" stroke-width="1.6"></path>
+                    <path d="M60 62 V104" stroke="#d9c9a8" stroke-width="1.6" stroke-linecap="round"></path>
+                    <path d="M40 108 H80" stroke="#d9c9a8" stroke-width="1.6" stroke-linecap="round"></path>
+                  </svg>
+                </div>
+                <div class="carta__cuerpo">
+                  <h2 class="carta__titulo">{{ item.nombre }}</h2>
+                  <ul class="carta__meta">
+                    <li>{{ item.vaso }}</li><li>{{ item.cat }}</li><li>{{ item.tipo }}</li>
+                  </ul>
+                  <p class="carta__texto">{{ item.texto }}</p>
+                </div>
+              </button>
+            </li>
+          </sc-for>
+        </ul>
+      </sc-if>
+
+    </main>
+  </div>
+
+  <!-- Detalle (overlay) -->
+  <sc-if value="{{ seleccionado }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ cerrar }}" style="position:absolute;inset:0;z-index:20;background:rgba(6,5,9,.84);display:grid;place-items:center;padding:48px">
+      <div onClick="{{ pararClic }}" style="position:relative;width:min(100%,700px);background:var(--cripta);border:1px solid rgba(217,164,65,.4);border-radius:2px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden">
+        <svg class="filis" viewBox="0 0 40 40" fill="none" aria-hidden="true" style="top:6px;left:6px"><path d="M2 14V2h12M2 2c8 1 11 5 12 12M8 2c0 6-2 8-6 8" stroke="currentColor" stroke-width="1"></path></svg>
+        <svg class="filis" viewBox="0 0 40 40" fill="none" aria-hidden="true" style="top:6px;right:6px;transform:scaleX(-1)"><path d="M2 14V2h12M2 2c8 1 11 5 12 12M8 2c0 6-2 8-6 8" stroke="currentColor" stroke-width="1"></path></svg>
+        <svg class="filis" viewBox="0 0 40 40" fill="none" aria-hidden="true" style="bottom:6px;left:6px;transform:scaleY(-1)"><path d="M2 14V2h12M2 2c8 1 11 5 12 12M8 2c0 6-2 8-6 8" stroke="currentColor" stroke-width="1"></path></svg>
+        <svg class="filis" viewBox="0 0 40 40" fill="none" aria-hidden="true" style="bottom:6px;right:6px;transform:scale(-1)"><path d="M2 14V2h12M2 2c8 1 11 5 12 12M8 2c0 6-2 8-6 8" stroke="currentColor" stroke-width="1"></path></svg>
+        <div style="position:relative">
+          <div style="position:relative;aspect-ratio:16/9;display:grid;place-items:center;background:radial-gradient(circle at 50% 32%,var(--nicho),var(--tinta) 80%);clip-path:polygon(0 100%,0 26%,6% 15%,18% 7%,34% 2%,50% 0,66% 2%,82% 7%,94% 15%,100% 26%,100% 100%)">
+            <svg viewBox="0 0 100 66" preserveAspectRatio="none" fill="none" aria-hidden="true" style="position:absolute;left:10px;right:10px;top:6px;bottom:0;width:calc(100% - 20px)">
+              <path d="M1 66 V24 C1 10 22 2 50 2 C78 2 99 10 99 24 V66" stroke="rgba(217,164,65,.4)" stroke-width="1" vector-effect="non-scaling-stroke"></path>
+            </svg>
+            <svg viewBox="0 0 120 128" width="150" aria-hidden="true" style="position:relative">
+              <path d="M28 30 H92 A32 30 0 0 1 28 30 Z" fill="{{ selColor }}" opacity="0.92"></path>
+              <path d="M22 26 H98 A38 36 0 0 1 22 26 Z" fill="none" stroke="#d9c9a8" stroke-width="1.6"></path>
+              <path d="M60 62 V104" stroke="#d9c9a8" stroke-width="1.6" stroke-linecap="round"></path>
+              <path d="M40 108 H80" stroke="#d9c9a8" stroke-width="1.6" stroke-linecap="round"></path>
+            </svg>
+          </div>
+          <button type="button" onClick="{{ cerrar }}" aria-label="Cerrar"
+            style="position:absolute;top:14px;right:14px;width:40px;height:40px;display:grid;place-items:center;background:rgba(11,10,15,.7);border:1px solid var(--linea);border-radius:2px;color:var(--hueso);cursor:pointer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+          </button>
+        </div>
+        <div style="padding:26px 30px 32px;display:flex;flex-direction:column;gap:16px">
+          <h2 style="font-size:30px;color:var(--hueso)">{{ selNombre }}</h2>
+          <ul class="carta__meta">
+            <li>{{ selVaso }}</li><li>{{ selCat }}</li><li>{{ selTipo }}</li>
+          </ul>
+          <div>
+            <h3 style="font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--oro);margin-bottom:10px">Ingredientes</h3>
+            <ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px">
+              <sc-for list="{{ selIng }}" as="ing" hint-placeholder-count="3">
+                <li style="display:flex;gap:10px;color:var(--hueso)">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="#d9a441" aria-hidden="true" style="flex:none;margin-top:7px"><path d="M6 0l1.5 4.5L12 6l-4.5 1.5L6 12 4.5 7.5 0 6l4.5-1.5z"></path></svg>
+                  <span>{{ ing }}</span>
+                </li>
+              </sc-for>
+            </ul>
+          </div>
+          <div>
+            <h3 style="font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--oro);margin-bottom:10px">Preparación</h3>
+            <p style="margin:0;color:var(--ceniza)">{{ selTexto }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+
+<script data-dc-script data-props='{"estado":{"editor":"enum","options":["auto","cargando","error"],"default":"auto","section":"Demo"},"$preview":{"width":1280,"height":2040}}'>
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    this.state = { query: '', letra: '', selectedId: null };
+  }
+
+  tragos(){
+    return [
+      { id:'negroni', nombre:'Negroni', vaso:'Old Fashioned', cat:'Aperitivo', tipo:'Alcohólico', color:'#8a1f1a',
+        ing:['Gin — 30 ml','Campari — 30 ml','Vermut rojo — 30 ml'],
+        texto:'Revolvé con hielo hasta enfriar bien. Colá sobre un cubo grande y perfumá con cáscara de naranja.' },
+      { id:'manhattan', nombre:'Manhattan', vaso:'Coupe', cat:'Clásico', tipo:'Alcohólico', color:'#6e2410',
+        ing:['Whiskey de centeno — 60 ml','Vermut rojo — 25 ml','Angostura — 2 golpes'],
+        texto:'Revolvé con hielo. Colá sin hielo en copa fría. Cereza al marrasquino.' },
+      { id:'boulevardier', nombre:'Boulevardier', vaso:'Old Fashioned', cat:'Aperitivo', tipo:'Alcohólico', color:'#7a2a12',
+        ing:['Bourbon — 35 ml','Campari — 30 ml','Vermut rojo — 30 ml'],
+        texto:'Revolvé con hielo y colá sobre hielo nuevo. Cáscara de naranja.' },
+      { id:'vieux-carre', nombre:'Vieux Carré', vaso:'Old Fashioned', cat:'Clásico', tipo:'Alcohólico', color:'#5c3316',
+        ing:['Rye — 25 ml','Coñac — 25 ml','Vermut rojo — 25 ml','Bénédictine — 1 barrida','Peychaud’s — 2 golpes'],
+        texto:'Revolvé con hielo. Colá sobre un cubo grande. Cáscara de limón.' },
+      { id:'aviation', nombre:'Aviation', vaso:'Coupe', cat:'Clásico', tipo:'Alcohólico', color:'#3f3a6b',
+        ing:['Gin — 45 ml','Marrasquino — 15 ml','Crème de violette — 10 ml','Jugo de limón — 15 ml'],
+        texto:'Batí con hielo y colá doble en copa fría. Cereza al fondo.' },
+      { id:'daiquiri', nombre:'Daiquiri', vaso:'Coupe', cat:'Clásico', tipo:'Alcohólico', color:'#d8cba7',
+        ing:['Ron blanco — 60 ml','Jugo de lima — 25 ml','Almíbar — 15 ml'],
+        texto:'Batí fuerte con hielo y colá doble en copa bien fría.' },
+      { id:'margarita', nombre:'Margarita', vaso:'Margarita', cat:'Clásico', tipo:'Alcohólico', color:'#a9b56e',
+        ing:['Tequila — 50 ml','Cointreau — 20 ml','Jugo de lima — 20 ml'],
+        texto:'Batí con hielo. Borde de sal opcional. Colá sobre hielo.' },
+      { id:'espresso-martini', nombre:'Espresso Martini', vaso:'Coupe', cat:'Moderno', tipo:'Alcohólico', color:'#3a271a',
+        ing:['Vodka — 45 ml','Licor de café — 15 ml','Espresso — 30 ml','Almíbar — 10 ml'],
+        texto:'Batí muy fuerte con hielo para lograr la espuma. Colá doble. Tres granos de café.' }
+    ];
+  }
+
+  filtrados(){
+    const q = this.state.query.trim().toLowerCase();
+    const l = this.state.letra.toLowerCase();
+    return this.tragos().filter(function(d){
+      const n = d.nombre.toLowerCase();
+      if (q && n.indexOf(q) === -1) return false;
+      if (l && n.charAt(0) !== l) return false;
+      return true;
+    });
+  }
+
+  renderVals(){
+    const self = this;
+    const forzado = this.props.estado || 'auto';
+    const lista = this.filtrados();
+    const hayFiltro = this.state.query.trim() !== '' || this.state.letra !== '';
+    const cargando = forzado === 'cargando';
+    const error = forzado === 'error';
+    const vacio = !cargando && !error && lista.length === 0;
+    const sel = this.state.selectedId
+      ? this.tragos().find(function(d){ return d.id === self.state.selectedId; })
+      : null;
+
+    const letras = 'abcdefghijklmnopqrstuvwxyz'.split('').map(function(c){
+      const activa = self.state.letra === c;
+      return {
+        c: c,
+        cls: activa ? 'chip--activa' : '',
+        pick: function(){ self.setState({ letra: activa ? '' : c, query: '' }); }
+      };
+    });
+
+    return {
+      query: this.state.query,
+      onQuery: function(e){ self.setState({ query: e.target.value, letra: '' }); },
+      onSubmit: function(e){ if (e && e.preventDefault) e.preventDefault(); },
+      verTodos: function(){ self.setState({ query: '', letra: '' }); },
+      hayFiltro: hayFiltro,
+      letras: letras,
+
+      cargando: cargando,
+      error: error,
+      vacioInicial: vacio && !hayFiltro,
+      vacioBuscado: vacio && hayFiltro,
+      hayResultados: !cargando && !error && lista.length > 0,
+      skeletons: [1,2,3,4,5,6],
+      reintentar: function(){ /* demo: sin red */ },
+
+      lista: lista.map(function(d){
+        return {
+          nombre: d.nombre, vaso: d.vaso, cat: d.cat, tipo: d.tipo, color: d.color,
+          texto: d.texto,
+          abrir: function(){ self.setState({ selectedId: d.id }); }
+        };
+      }),
+
+      seleccionado: sel,
+      cerrar: function(){ self.setState({ selectedId: null }); },
+      pararClic: function(e){ if (e && e.stopPropagation) e.stopPropagation(); },
+      selNombre: sel ? sel.nombre : '',
+      selVaso: sel ? sel.vaso : '',
+      selCat: sel ? sel.cat : '',
+      selTipo: sel ? sel.tipo : '',
+      selColor: sel ? sel.color : '#8a1f1a',
+      selTexto: sel ? sel.texto : '',
+      selIng: sel ? sel.ing : []
+    };
+  }
+}
+</script>
+</body>
+</html>
