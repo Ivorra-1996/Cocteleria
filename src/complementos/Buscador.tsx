@@ -8,13 +8,27 @@ interface BuscadorProps {
   termino: string;
   onTerminoChange: (valor: string) => void;
   onBuscar: (tipo: SearchType, valor: string) => void;
+  onAzar: () => void;
   deshabilitado?: boolean;
+  cargandoAzar?: boolean;
 }
 
-const Buscador = ({ termino, onTerminoChange, onBuscar, deshabilitado = false }: BuscadorProps) => {
+const Buscador = ({
+  termino,
+  onTerminoChange,
+  onBuscar,
+  onAzar,
+  deshabilitado = false,
+  cargandoAzar = false,
+}: BuscadorProps) => {
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     onBuscar('s', termino);
+  };
+
+  const porLetra = (letra: string) => {
+    onTerminoChange('');
+    onBuscar('f', letra);
   };
 
   return (
@@ -28,7 +42,6 @@ const Buscador = ({ termino, onTerminoChange, onBuscar, deshabilitado = false }:
             aria-label="Buscar un trago por nombre"
             value={termino}
             onChange={(e) => onTerminoChange(e.target.value)}
-            required
           />
         </div>
         <button className="btn" type="submit" disabled={deshabilitado}>
@@ -36,13 +49,22 @@ const Buscador = ({ termino, onTerminoChange, onBuscar, deshabilitado = false }:
         </button>
       </form>
 
+      <button
+        type="button"
+        className="btn btn--fantasma"
+        onClick={onAzar}
+        disabled={deshabilitado || cargandoAzar}
+      >
+        {cargandoAzar ? 'Consultando…' : 'Trago de la casa'}
+      </button>
+
       <div className="chips">
         {LETRAS.map((letra) => (
           <button
             key={letra}
             className="chip"
             type="button"
-            onClick={() => onBuscar('f', letra)}
+            onClick={() => porLetra(letra)}
             disabled={deshabilitado}
           >
             {letra}

@@ -300,6 +300,13 @@
   opacity: 0.4;
 }
 
+.detalle__credito {
+  margin: var(--space-2) 0 0;
+  font-size: 12px;
+  text-align: right;
+  color: var(--text-muted);
+}
+
 .detalle__cabecera {
   text-align: center;
   margin-top: var(--space-8);
@@ -331,6 +338,29 @@
   color: var(--text-muted);
   border: 1px solid var(--border);
   border-radius: 999px;
+}
+
+.detalle__meta--iba {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.detalle__tags {
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.detalle__video {
+  display: inline-block;
+  margin-top: var(--space-4);
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .detalle__grid {

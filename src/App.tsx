@@ -1,9 +1,13 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import BarraSticky from './complementos/BarraSticky';
 import Buscador from './complementos/Buscador';
 import ConteinerTragos from './complementos/ConteinerTragos';
+import Pie from './complementos/Pie';
 import Trago from './complementos/Trago';
 import TragoDetalle from './complementos/TragoDetalle';
 import { IconoAlerta, IconoCopa, Orla, Tracer } from './complementos/iconos';
+import { buscarAlAzar } from './api/cocktails';
+import { useDebounce } from './hooks/useDebounce';
 import { useTragos } from './hooks/useTragos';
 import type { Cocktail } from './types/cocktail';
 
@@ -25,6 +29,42 @@ function App() {
   const { tragos, cargando, error, haBuscado, buscar, reintentar } = useTragos();
   const [termino, setTermino] = useState('');
   const [detalle, setDetalle] = useState<Cocktail | null>(null);
+  const [cargandoAzar, setCargandoAzar] = useState(false);
+  const [stickyVisible, setStickyVisible] = useState(false);
+  const centinelaRef = useRef<HTMLDivElement>(null);
+
+  // Búsqueda en vivo (con retardo) al tipear en el campo por nombre.
+  const terminoDebounced = useDebounce(termino, 350);
+  useEffect(() => {
+    const t = terminoDebounced.trim();
+    if (t) buscar('s', t);
+  }, [terminoDebounced, buscar]);
+
+  // La barra sticky aparece cuando el encabezado sale de pantalla.
+  useEffect(() => {
+    const el = centinelaRef.current;
+    if (!el) {
+      setStickyVisible(false);
+      return;
+    }
+    const obs = new IntersectionObserver(([entrada]) =>
+      setStickyVisible(!entrada.isIntersecting),
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [detalle]);
+
+  const tragoAlAzar = useCallback(async () => {
+    setCargandoAzar(true);
+    try {
+      const t = await buscarAlAzar();
+      if (t) setDetalle(t);
+    } catch {
+      /* el botón vuelve a habilitarse; el usuario puede reintentar */
+    } finally {
+      setCargandoAzar(false);
+    }
+  }, []);
 
   function contenido() {
     if (cargando) return <SkeletonGrilla />;
@@ -59,11 +99,16 @@ function App() {
     }
 
     return (
-      <ConteinerTragos>
-        {tragos.map((trago) => (
-          <Trago key={trago.idDrink} trago={trago} onAbrir={setDetalle} />
-        ))}
-      </ConteinerTragos>
+      <>
+        <p className="conteo">
+          {tragos.length} {tragos.length === 1 ? 'trago' : 'tragos'}
+        </p>
+        <ConteinerTragos>
+          {tragos.map((trago) => (
+            <Trago key={trago.idDrink} trago={trago} onAbrir={setDetalle} />
+          ))}
+        </ConteinerTragos>
+      </>
     );
   }
 
@@ -82,6 +127,14 @@ function App() {
         <TragoDetalle trago={detalle} onVolver={() => setDetalle(null)} />
       ) : (
         <>
+          <BarraSticky
+            visible={stickyVisible}
+            termino={termino}
+            onTerminoChange={setTermino}
+            onBuscar={buscar}
+            deshabilitado={cargando}
+          />
+
           <header className="encabezado">
             <Tracer className="encabezado__tracer" />
             <div className="encabezado__inner">
@@ -93,12 +146,15 @@ function App() {
               </div>
             </div>
           </header>
+          <div ref={centinelaRef} aria-hidden="true" />
 
           <Buscador
             termino={termino}
             onTerminoChange={setTermino}
             onBuscar={buscar}
+            onAzar={tragoAlAzar}
             deshabilitado={cargando}
+            cargandoAzar={cargandoAzar}
           />
 
           <main className="zona-resultados" aria-live="polite" aria-busy={cargando}>
@@ -106,6 +162,8 @@ function App() {
           </main>
         </>
       )}
+
+      <Pie />
     </div>
   );
 }

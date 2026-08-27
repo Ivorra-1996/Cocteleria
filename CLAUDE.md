@@ -21,35 +21,41 @@ No hay backend, router ni variables de entorno.
 App de una sola página para buscar tragos ("Coctelería La Cripta") sobre la API
 pública de TheCocktailDB. El flujo está partido en capas:
 
-**`src/api/cocktails.ts` — acceso a la API.** `buscarTragos(tipo, valor)` es la
-única función que hace `fetch`. `tipo` es la clave de consulta (`'s'` = por
-nombre, `'f'` = por primera letra), tipada como `SearchType`. Codifica el valor
-con `encodeURIComponent`, tira `Error` si el HTTP falla y devuelve `[]` cuando la
-API responde `drinks: null`.
+**`src/api/cocktails.ts` — acceso a la API.** `buscarTragos(tipo, valor)`
+(`search.php`, `'s'` por nombre / `'f'` por primera letra) y `buscarAlAzar()`
+(`random.php` → un `Cocktail` o `null`). Ambas pasan por `pedir()`: codifica,
+tira `Error` si el HTTP falla, devuelve `[]` con `drinks: null`.
 
-**`src/hooks/useTragos.ts` — estado de la búsqueda.** Custom hook que expone
+**`src/hooks/useTragos.ts` — estado de la búsqueda.** Expone
 `{ tragos, cargando, error, haBuscado, buscar, reintentar }`. `buscar` ignora
-términos vacíos, maneja `cargando`/`error` (usa `try/finally`) y recuerda la
-última consulta en un `ref` para `reintentar`. `haBuscado` distingue "todavía no
-buscaste" de "buscaste y no hubo resultados". Toda la lógica asíncrona vive acá.
+términos vacíos, maneja `cargando`/`error` (`try/finally`) y recuerda la última
+consulta en un `ref` para `reintentar`.
 
-**`src/App.tsx` — composición.** Usa `useTragos` y mantiene `termino` y `detalle`
-(el trago abierto) como estado local. Si hay `detalle` muestra `<TragoDetalle>`
-**en vez de** la búsqueda/grilla (no hay router; el estado de `useTragos` no se
-pierde al volver). Si no, `contenido()` elige entre skeleton (`cargando`), error
-con "Reintentar", vacío (inicial o "sin resultados" según `haBuscado`), o la
-grilla. El `<main>` es `aria-live="polite"` + `aria-busy`.
+**`src/hooks/useDebounce.ts`** — `useDebounce(valor, ms=350)` para la búsqueda
+en vivo.
 
-**`src/types/cocktail.ts` — tipos + helper.** `Cocktail`, `SearchType`,
-`CocktailSearchResponse` (el índice `strIngredient${number}` / `strMeasure${number}`
-cubre los 15 pares que trae la API) y `ingredientesDe(trago)`, que zippea esos
-pares y descarta los vacíos. Importar desde acá, no redefinir formas de la API.
+**`src/App.tsx` — composición.** Estado local: `termino`, `detalle`,
+`cargandoAzar`, `stickyVisible`. Efectos: (1) `useDebounce(termino)` → `buscar('s', …)`
+en vivo mientras se tipea; (2) `IntersectionObserver` sobre un centinela bajo el
+encabezado → muestra `<BarraSticky>`. `tragoAlAzar()` llama `buscarAlAzar` y abre
+el detalle. Si hay `detalle` muestra `<TragoDetalle>` **en vez de** la
+búsqueda/grilla (no hay router; el estado de `useTragos` no se pierde). El
+`<Pie>` va siempre.
+
+**`src/types/cocktail.ts` — tipos + helpers.** `Cocktail` (índice
+`strIngredient${number}`/`strMeasure${number}` para los 15 pares; campos de
+enriquecimiento `strTags`/`strIBA`/`strVideo`/`strInstructionsES`/`strImage*`
+opcionales), `SearchType`, `CocktailSearchResponse`. Helpers: `ingredientesDe`,
+`instruccionesDe` (español si la API lo trae, si no inglés), `tagsDe` (parte
+`strTags` y separa CamelCase). Importar desde acá.
 
 **Componentes — `src/complementos/`** (sin estado propio salvo el form):
-- `Buscador.tsx` — `<form role="search">` (usa `onSubmit`, no `onClick`) con lupa
-  SVG + fila de chips A–Z generada de `'abc...z'.split('')`. Recibe `onBuscar` y
-  `termino`/`onTerminoChange` por props; se deshabilita mientras `cargando`.
+- `Buscador.tsx` — `<form role="search">` + botón "Trago de la casa" (`onAzar`) +
+  chips A–Z de `'abc...z'.split('')` (al clickear una letra limpia `termino`).
   Los chips no llevan `aria-label` (su texto es la letra; un test lo asume).
+- `BarraSticky.tsx` — barra fija que aparece (`visible`) al scrollear: wordmark
+  mini + campo de búsqueda compacto atado al mismo `termino`.
+- `Pie.tsx` — footer con orla + crédito a TheCocktailDB + link al repo.
 - `ConteinerTragos.tsx` — `<ul class="grilla-tragos">` (CSS grid) con `children`.
 - `Trago.tsx` — `<li>` > `<button class="trago-card">` (toda la tarjeta es
   clickeable → `onAbrir(trago)`). `.trago-card__arte` con `clip-path: var(--arco)`
@@ -57,9 +63,9 @@ pares y descarta los vacíos. Importar desde acá, no redefinir formas de la API
   `loading="lazy"`) o, sin foto, un `IconoCopa`; `ArcoLinea` dorada encima.
 - `TragoDetalle.tsx` — vista de detalle **a pantalla completa** (no modal):
   "‹ Volver a la carta" (o Escape) llama `onVolver`; hero con filigranas de
-  esquina + arco, título centrado + orla, y grilla de 2 columnas
-  (Ingredientes con viñeta de flor / Preparación con capitular) que colapsa a 1
-  en ≤640px. Ingredientes vienen de `ingredientesDe(trago)`.
+  esquina + arco + crédito de foto, título + badge IBA + tags + orla, grilla de
+  2 columnas (Ingredientes con viñeta de flor / Preparación con capitular, en
+  español vía `instruccionesDe`, + link a video si hay) que colapsa a 1 en ≤640px.
 - `iconos.tsx` — SVG inline decorativos (`aria-hidden`): íconos (`IconoLupa`,
   `IconoCopa`, `IconoAlerta`, `IconoChevron`) y ornamento gótico (`ArcoLinea`,
   `Orla`, `Tracer`, `Filigrana`, `Fleur`). No usar emojis. Color por `currentColor`.
@@ -91,9 +97,10 @@ pares y descarta los vacíos. Importar desde acá, no redefinir formas de la API
 
 - **Vite, no CRA.** El HTML de entrada es [index.html](index.html) en la raíz
   (no en `public/`) y carga `/src/main.tsx`. El build sale a `dist/` (no `build/`).
-- Los tests usan `globals: false`; el desmontaje entre tests es manual con
-  `cleanup()` en [src/setupTests.ts](src/setupTests.ts). Si agregás tests y ves
-  "multiple elements found", falta ese `afterEach`.
+- Los tests usan `globals: false`; [src/setupTests.ts](src/setupTests.ts) hace
+  `cleanup()` entre tests y stubea `window.scrollTo` + `IntersectionObserver`
+  (jsdom no los trae y varios efectos los usan). Si ves "multiple elements
+  found", falta el `afterEach`.
 - `vite.config.ts` importa `defineConfig` de `vitest/config` (no de `vite`), si
   no la clave `test` no tipa.
 - La fila A–Z ahora incluye las 26 letras (el código viejo salteaba `u` y `x`).

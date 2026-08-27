@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { buscarTragos } from './cocktails';
+import { buscarAlAzar, buscarTragos } from './cocktails';
 
 function mockFetch(respuesta: Partial<Response> & { json?: () => Promise<unknown> }) {
   vi.stubGlobal(
@@ -36,4 +36,24 @@ test('codifica el valor en la URL', async () => {
   await buscarTragos('s', 'gin tonic');
 
   expect(fetchSpy).toHaveBeenCalledWith(expect.stringContaining('?s=gin%20tonic'));
+});
+
+test('buscarAlAzar pega a random.php y devuelve un trago', async () => {
+  const fetchSpy = vi.fn(async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({ drinks: [{ idDrink: '9', strDrink: 'Zombie' }] }),
+  }) as Response);
+  vi.stubGlobal('fetch', fetchSpy);
+
+  await expect(buscarAlAzar()).resolves.toMatchObject({ strDrink: 'Zombie' });
+  expect(fetchSpy).toHaveBeenCalledWith(expect.stringContaining('/random.php'));
+});
+
+test('buscarAlAzar devuelve null si no hay trago', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ drinks: null }) }) as Response),
+  );
+  await expect(buscarAlAzar()).resolves.toBeNull();
 });

@@ -1,10 +1,18 @@
 # Coctelería "La Cripta"
 
 Buscador de tragos hecho con React + TypeScript. Consume la API pública de
-[TheCocktailDB](https://www.thecocktaildb.com/api.php) y muestra los resultados
-como tarjetas con imagen, instrucciones, recipiente, categoría y tipo de bebida.
+[TheCocktailDB](https://www.thecocktaildb.com/api.php).
 
 Parcial 2 de Interfaces de Usuario.
+
+## Funcionalidad
+
+- Búsqueda **por nombre** (en vivo, con debounce) o **por primera letra** (A–Z),
+  con contador de resultados.
+- **"Trago de la casa"**: abre el detalle de un cóctel al azar (`random.php`).
+- **Detalle a pantalla completa**: imagen grande, ingredientes con sus medidas,
+  preparación (en español cuando la API la trae), badge IBA, tags y crédito de foto.
+- Barra de búsqueda **sticky** al scrollear; estados de carga (skeleton), vacío y error.
 
 ## Stack
 
@@ -49,30 +57,24 @@ npm run dev     # dev server en http://localhost:5173
 index.html              punto de entrada de Vite (carga /src/main.tsx)
 src/
   main.tsx               monta <App> en #root
-  App.tsx                arma la pantalla y conecta el hook con los componentes
-  types/cocktail.ts      tipos de la API (Cocktail, SearchType, ...)
-  api/cocktails.ts       buscarTragos(): única función que habla con la API
-  hooks/useTragos.ts     estado de la búsqueda: tragos, cargando, error, reintentar
-  complementos/          Buscador, ConteinerTragos, Trago, iconos (presentacionales)
-  styles/                theme.css (tokens + base), tragos.css (grilla/tarjeta), body.css (fondo cripta)
+  App.tsx                composición: búsqueda en vivo, sticky, azar, grilla ↔ detalle
+  types/cocktail.ts      tipos + helpers (ingredientesDe, instruccionesDe, tagsDe)
+  api/cocktails.ts       buscarTragos() + buscarAlAzar()
+  hooks/                 useTragos (estado de búsqueda), useDebounce
+  complementos/          Buscador, BarraSticky, Pie, ConteinerTragos, Trago, TragoDetalle, iconos
+  styles/                theme.css (tokens + base), tragos.css (grilla/tarjeta/detalle), body.css (fondo cripta)
 ```
 
-## Cómo funciona la búsqueda
+## Cómo funciona
 
-`api/cocktails.ts` arma la URL
-`https://www.thecocktaildb.com/api/json/v1/1/search.php?<clave>=<valor>`:
-
-- **Por nombre** (`?s=`): el campo de texto del formulario.
-- **Por primera letra** (`?f=`): los botones A–Z.
-
-`useTragos` llama a esa función, guarda la lista (o `[]`), y expone `cargando`,
-`error` y `reintentar`. Según eso `App` muestra: skeletons mientras carga, un
-estado de error con botón *Reintentar*, un estado vacío (inicial o "sin
-resultados"), o la grilla de `<Trago>` dentro de `<ConteinerTragos>`.
+`api/cocktails.ts` pega a `.../api/json/v1/1/search.php?s=` (nombre),
+`?f=` (primera letra) o `random.php` (al azar). `useTragos` guarda la lista y
+expone `cargando`/`error`/`reintentar`; `App` decide qué mostrar: skeletons,
+estado de error con *Reintentar*, estado vacío, o la grilla de `<Trago>`.
 
 Cada tarjeta es un botón: al clickearla `App` muestra `<TragoDetalle>` a pantalla
-completa (imagen grande, ingredientes con sus medidas y preparación), con
-"Volver a la carta". No hay router: es un cambio de vista en el estado de `App`.
+completa con "Volver a la carta". No hay router: es un cambio de vista en el
+estado de `App` (el estado de búsqueda no se pierde al volver).
 
 ## Deploy en Vercel
 

@@ -10,7 +10,10 @@ const negroni: Cocktail = {
   strAlcoholic: 'Alcoholic',
   strCategory: 'Ordinary Drink',
   strDrinkThumb: null,
-  strInstructions: 'Revolvé con hielo y colá sobre hielo nuevo.',
+  strInstructions: 'Stir into glass over ice.',
+  strInstructionsES: 'Revolvé con hielo y colá sobre hielo nuevo.',
+  strIBA: 'Unforgettables',
+  strTags: 'IBA,ContemporaryClassic',
   strGlass: 'Old-fashioned glass',
   strIngredient1: 'Gin',
   strMeasure1: '1 oz',
@@ -23,15 +26,25 @@ const negroni: Cocktail = {
 };
 
 describe('TragoDetalle', () => {
-  test('muestra nombre, meta, ingredientes y preparación', () => {
+  test('muestra nombre, meta, ingredientes y preparación en español', () => {
     render(<TragoDetalle trago={negroni} onVolver={() => {}} />);
     expect(screen.getByRole('heading', { level: 1, name: 'Negroni' })).toBeInTheDocument();
     expect(screen.getByText('Old-fashioned glass')).toBeInTheDocument();
     expect(screen.getByText('Gin — 1 oz')).toBeInTheDocument();
     expect(screen.getByText('Cáscara de naranja')).toBeInTheDocument(); // sin medida
+    // usa strInstructionsES, no strInstructions
     expect(
       screen.getByText('Revolvé con hielo y colá sobre hielo nuevo.'),
     ).toBeInTheDocument();
+    expect(screen.queryByText('Stir into glass over ice.')).not.toBeInTheDocument();
+  });
+
+  test('muestra el badge IBA y los tags legibles (sin duplicar el IBA)', () => {
+    render(<TragoDetalle trago={negroni} onVolver={() => {}} />);
+    expect(screen.getByText('IBA · Unforgettables')).toBeInTheDocument();
+    // "IBA,ContemporaryClassic" → se filtra "IBA" → queda solo el tag legible
+    expect(screen.getByText('Contemporary Classic')).toBeInTheDocument();
+    expect(screen.queryByText(/^IBA · Contemporary/)).not.toBeInTheDocument();
   });
 
   test('descarta los ingredientes vacíos', () => {
