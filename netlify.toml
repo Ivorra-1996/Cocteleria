@@ -1,0 +1,14 @@
+# SPA estática de Vite. Este archivo manda por sobre la config de la UI de Netlify.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Fallback SPA (hoy toda la navegación queda en "/", pero por las dudas).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

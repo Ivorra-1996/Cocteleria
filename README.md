@@ -77,11 +77,16 @@ Cada tarjeta es un botón: al clickearla `App` muestra `<TragoDetalle>` a pantal
 completa con "Volver a la carta". No hay router: es un cambio de vista en el
 estado de `App` (el estado de búsqueda no se pierde al volver).
 
-## Deploy en Vercel
+## Deploy
 
-SPA estático, sin backend ni variables de entorno. Vercel autodetecta Vite:
-build `npm run build`, carpeta de salida `dist/`. No hace falta `vercel.json`.
+SPA estática, sin backend ni variables de entorno. Salida en `dist/`.
 
-1. Subir el repositorio a GitHub.
-2. En [vercel.com](https://vercel.com) → **New Project** → importar el repo.
-3. **Deploy** (el preset *Vite* se detecta solo).
+**Netlify** — el [`netlify.toml`](netlify.toml) ya fija todo (`command`, `publish = "dist"`,
+`NODE_VERSION = "20"` y el fallback SPA), así que sólo hay que importar el repo.
+Ojo: `netlify.toml` manda por sobre lo que esté configurado en la UI.
+
+**Vercel** — autodetecta el preset *Vite* (build `npm run build`, output `dist/`);
+no hace falta config extra.
+
+En ambos casos el build necesita **Node 18+** (Vite 6). Está fijado en `.nvmrc`,
+`netlify.toml` y `engines` del `package.json`.
