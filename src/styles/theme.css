@@ -246,8 +246,8 @@ img {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-2);
-  max-width: 640px;
+  gap: var(--space-3);
+  /* max-width: 640px; */
 }
 
 .chip {
