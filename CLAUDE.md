@@ -33,12 +33,12 @@ términos vacíos, maneja `cargando`/`error` (usa `try/finally`) y recuerda la
 última consulta en un `ref` para `reintentar`. `haBuscado` distingue "todavía no
 buscaste" de "buscaste y no hubo resultados". Toda la lógica asíncrona vive acá.
 
-**`src/App.tsx` — composición.** Usa `useTragos`, mantiene el `termino` del input
-y el `detalle` (trago abierto en el modal) como estado local. Una función
-`contenido()` elige entre 4 vistas: skeleton (`cargando`), error con
-"Reintentar", vacío (inicial o "sin resultados" según `haBuscado`), o la grilla.
-El `<main>` es `aria-live="polite"` + `aria-busy`; `<TragoDetalle>` se monta si
-hay `detalle`.
+**`src/App.tsx` — composición.** Usa `useTragos` y mantiene `termino` y `detalle`
+(el trago abierto) como estado local. Si hay `detalle` muestra `<TragoDetalle>`
+**en vez de** la búsqueda/grilla (no hay router; el estado de `useTragos` no se
+pierde al volver). Si no, `contenido()` elige entre skeleton (`cargando`), error
+con "Reintentar", vacío (inicial o "sin resultados" según `haBuscado`), o la
+grilla. El `<main>` es `aria-live="polite"` + `aria-busy`.
 
 **`src/types/cocktail.ts` — tipos + helper.** `Cocktail`, `SearchType`,
 `CocktailSearchResponse` (el índice `strIngredient${number}` / `strMeasure${number}`
@@ -55,12 +55,14 @@ pares y descarta los vacíos. Importar desde acá, no redefinir formas de la API
   clickeable → `onAbrir(trago)`). `.trago-card__arte` con `clip-path: var(--arco)`
   (arco ojival) sobre `<img>` (`object-fit: cover`, `width/height` +
   `loading="lazy"`) o, sin foto, un `IconoCopa`; `ArcoLinea` dorada encima.
-- `TragoDetalle.tsx` — modal `role="dialog"` `aria-modal`: imagen grande,
-  ingredientes (`ingredientesDe`) y preparación. Cierra con Escape, clic en el
-  fondo o el botón ✕; bloquea el scroll del `body` y enfoca ✕ al abrir.
+- `TragoDetalle.tsx` — vista de detalle **a pantalla completa** (no modal):
+  "‹ Volver a la carta" (o Escape) llama `onVolver`; hero con filigranas de
+  esquina + arco, título centrado + orla, y grilla de 2 columnas
+  (Ingredientes con viñeta de flor / Preparación con capitular) que colapsa a 1
+  en ≤640px. Ingredientes vienen de `ingredientesDe(trago)`.
 - `iconos.tsx` — SVG inline decorativos (`aria-hidden`): íconos (`IconoLupa`,
-  `IconoCopa`, `IconoAlerta`, `IconoEquis`) y ornamento gótico (`ArcoLinea`,
-  `Orla`, `Tracer`). No usar emojis. Toman su color de `currentColor`.
+  `IconoCopa`, `IconoAlerta`, `IconoChevron`) y ornamento gótico (`ArcoLinea`,
+  `Orla`, `Tracer`, `Filigrana`, `Fleur`). No usar emojis. Color por `currentColor`.
 
 **Estilos (sin framework CSS) — dirección cripta / gótico:**
 - Sistema de diseño en [src/styles/theme.css](src/styles/theme.css): tokens en

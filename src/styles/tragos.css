@@ -215,63 +215,65 @@
   }
 }
 
-/* ---------- Detalle (modal) ---------- */
-
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: grid;
-  place-items: center;
-  padding: var(--space-6);
-  background: rgba(6, 5, 9, 0.84);
-  overflow-y: auto;
-}
+/* ---------- Detalle (página) ---------- */
 
 .detalle {
-  position: relative;
-  width: min(100%, 620px);
-  max-height: calc(100dvh - 2 * var(--space-6));
-  overflow-y: auto;
-  background: var(--surface);
-  border: 1px solid rgba(217, 164, 65, 0.4);
-  border-radius: var(--radius-card);
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  max-width: 840px;
+  margin-inline: auto;
+  padding-block: var(--space-8) var(--space-12);
 }
 
-.detalle__cerrar {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
-  z-index: 1;
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  color: var(--text);
-  background: rgba(11, 10, 15, 0.72);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
+.detalle__volver {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
   cursor: pointer;
-  transition: border-color 160ms ease-out, color 160ms ease-out;
+  transition: color 160ms ease-out;
 }
 
-.detalle__cerrar svg {
-  width: 18px;
-  height: 18px;
-}
-
-.detalle__cerrar:hover {
-  border-color: var(--primary);
+.detalle__volver:hover {
   color: var(--primary);
 }
 
+.detalle__volver svg {
+  width: 16px;
+  height: 16px;
+}
+
+.detalle__hero {
+  position: relative;
+  margin-top: var(--space-6);
+  border: 1px solid rgba(217, 164, 65, 0.3);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.filis {
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  pointer-events: none;
+  color: rgba(217, 164, 65, 0.5);
+}
+.filis--tl { top: 7px; left: 7px; }
+.filis--tr { top: 7px; right: 7px; transform: scaleX(-1); }
+.filis--bl { bottom: 7px; left: 7px; transform: scaleY(-1); }
+.filis--br { bottom: 7px; right: 7px; transform: scale(-1); }
+
 .detalle__arte {
   position: relative;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 3 / 2;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 50% 34%, var(--surface-2), var(--bg) 82%);
+  background: radial-gradient(circle at 50% 30%, var(--surface-2), var(--bg) 82%);
   clip-path: var(--arco);
 }
 
@@ -295,25 +297,58 @@
   height: 100%;
   pointer-events: none;
   color: var(--primary);
-  opacity: 0.5;
+  opacity: 0.4;
 }
 
-.detalle__cuerpo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-6);
+.detalle__cabecera {
+  text-align: center;
+  margin-top: var(--space-8);
 }
 
 .detalle__titulo {
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: clamp(2rem, 6vw, 2.75rem);
   font-weight: 600;
   color: var(--text);
 }
 
-.detalle__seccion h3 {
-  margin: 0 0 var(--space-3);
+.detalle__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detalle__meta li {
+  padding: 4px 12px;
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.detalle__grid {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: var(--space-12);
+  margin-top: var(--space-12);
+}
+
+@media (max-width: 640px) {
+  .detalle__grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
+  }
+}
+
+.detalle__seccion h2 {
+  margin: 0 0 var(--space-4);
   font-family: var(--font-display);
   font-size: 13px;
   letter-spacing: 0.2em;
@@ -327,7 +362,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
 .detalle__ingredientes li {
@@ -336,13 +371,24 @@
   color: var(--text);
 }
 
-.detalle__medida {
+.detalle__fleur {
   flex: none;
-  min-width: 5.5rem;
+  width: 12px;
+  height: 12px;
+  margin-top: 7px;
   color: var(--primary);
 }
 
 .detalle__preparacion {
   margin: 0;
   color: var(--text-muted);
+}
+
+.capitular::first-letter {
+  float: left;
+  margin: 0.05em 0.14em 0 0;
+  font-family: var(--font-wordmark);
+  font-size: 3.2em;
+  line-height: 0.72;
+  color: var(--primary);
 }

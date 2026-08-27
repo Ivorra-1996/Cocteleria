@@ -78,31 +78,33 @@ function App() {
         </defs>
       </svg>
 
-      <header className="encabezado">
-        <Tracer className="encabezado__tracer" />
-        <div className="encabezado__inner">
-          <p className="encabezado__eyebrow">Coctelería</p>
-          <h1 className="encabezado__wordmark">La Cripta</h1>
-          <p className="encabezado__tagline">Encontrá tu elixir de medianoche</p>
-          <div className="orla">
-            <Orla />
-          </div>
-        </div>
-      </header>
+      {detalle ? (
+        <TragoDetalle trago={detalle} onVolver={() => setDetalle(null)} />
+      ) : (
+        <>
+          <header className="encabezado">
+            <Tracer className="encabezado__tracer" />
+            <div className="encabezado__inner">
+              <p className="encabezado__eyebrow">Coctelería</p>
+              <h1 className="encabezado__wordmark">La Cripta</h1>
+              <p className="encabezado__tagline">Encontrá tu elixir de medianoche</p>
+              <div className="orla">
+                <Orla />
+              </div>
+            </div>
+          </header>
 
-      <Buscador
-        termino={termino}
-        onTerminoChange={setTermino}
-        onBuscar={buscar}
-        deshabilitado={cargando}
-      />
+          <Buscador
+            termino={termino}
+            onTerminoChange={setTermino}
+            onBuscar={buscar}
+            deshabilitado={cargando}
+          />
 
-      <main className="zona-resultados" aria-live="polite" aria-busy={cargando}>
-        {contenido()}
-      </main>
-
-      {detalle && (
-        <TragoDetalle trago={detalle} onCerrar={() => setDetalle(null)} />
+          <main className="zona-resultados" aria-live="polite" aria-busy={cargando}>
+            {contenido()}
+          </main>
+        </>
       )}
     </div>
   );

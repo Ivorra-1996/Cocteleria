@@ -36,9 +36,9 @@ export const IconoAlerta = (props: SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
-export const IconoEquis = (props: SVGProps<SVGSVGElement>) => (
+export const IconoChevron = (props: SVGProps<SVGSVGElement>) => (
   <svg {...base} {...props}>
-    <path d="M6 6l12 12M18 6 6 18" />
+    <path d="M15 6l-6 6 6 6" />
   </svg>
 );
 
@@ -86,5 +86,23 @@ export const Tracer = (props: SVGProps<SVGSVGElement>) => (
     <circle cx="115" cy="64" r="19" />
     <path d="M115 45c7 12 7 26 0 38c-7-12-7-26 0-38z" />
     <path d="M96 64c12-7 26-7 38 0c-12 7-26 7-38 0z" />
+  </svg>
+);
+
+/** Filigrana de esquina (se espeja con CSS para las otras tres). */
+export const Filigrana = (props: SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 42 42" fill="none" aria-hidden focusable={false} {...props}>
+    <path
+      d="M2 15V2h13M2 2c9 1 12 5 13 13M9 2c0 7-3 9-7 9"
+      stroke="currentColor"
+      strokeWidth={1}
+    />
+  </svg>
+);
+
+/** Viñeta de flor de cuatro puntas (bullet de la lista de ingredientes). */
+export const Fleur = (props: SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 12 12" fill="currentColor" aria-hidden focusable={false} {...props}>
+    <path d="M6 0l1.5 4.5L12 6l-4.5 1.5L6 12 4.5 7.5 0 6l4.5-1.5z" />
   </svg>
 );

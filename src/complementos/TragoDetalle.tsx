@@ -1,55 +1,39 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect } from 'react';
 import type { Cocktail } from '../types/cocktail';
 import { ingredientesDe } from '../types/cocktail';
-import { ArcoLinea, IconoCopa, IconoEquis } from './iconos';
+import { ArcoLinea, Filigrana, Fleur, IconoChevron, IconoCopa, Orla } from './iconos';
 
 interface TragoDetalleProps {
   trago: Cocktail;
-  onCerrar: () => void;
+  onVolver: () => void;
 }
 
-const TragoDetalle = ({ trago, onCerrar }: TragoDetalleProps) => {
-  const tituloId = useId();
-  const cerrarRef = useRef<HTMLButtonElement>(null);
-
+const TragoDetalle = ({ trago, onVolver }: TragoDetalleProps) => {
   const { strDrink, strAlcoholic, strCategory, strDrinkThumb, strInstructions, strGlass } = trago;
   const meta = [strGlass, strCategory, strAlcoholic].filter(Boolean) as string[];
   const ingredientes = ingredientesDe(trago);
 
-  // Escape para cerrar + bloqueo de scroll del fondo + foco inicial.
   useEffect(() => {
+    window.scrollTo(0, 0);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCerrar();
+      if (e.key === 'Escape') onVolver();
     };
     window.addEventListener('keydown', onKey);
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    cerrarRef.current?.focus();
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = overflow;
-    };
-  }, [onCerrar]);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onVolver]);
 
   return (
-    <div className="overlay" onClick={onCerrar}>
-      <div
-        className="detalle"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={tituloId}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          ref={cerrarRef}
-          type="button"
-          className="detalle__cerrar"
-          onClick={onCerrar}
-          aria-label="Cerrar"
-        >
-          <IconoEquis />
-        </button>
+    <article className="detalle">
+      <button type="button" className="detalle__volver" onClick={onVolver}>
+        <IconoChevron />
+        Volver a la carta
+      </button>
 
+      <div className="detalle__hero">
+        <Filigrana className="filis filis--tl" />
+        <Filigrana className="filis filis--tr" />
+        <Filigrana className="filis filis--bl" />
+        <Filigrana className="filis filis--br" />
         <div className="detalle__arte">
           {strDrinkThumb ? (
             <img className="detalle__img" src={strDrinkThumb} alt={strDrink} />
@@ -58,43 +42,45 @@ const TragoDetalle = ({ trago, onCerrar }: TragoDetalleProps) => {
           )}
           <ArcoLinea className="detalle__arco" />
         </div>
+      </div>
 
-        <div className="detalle__cuerpo">
-          <h2 id={tituloId} className="detalle__titulo">
-            {strDrink}
-          </h2>
+      <header className="detalle__cabecera">
+        <h1 className="detalle__titulo">{strDrink}</h1>
+        <div className="orla">
+          <Orla />
+        </div>
+        {meta.length > 0 && (
+          <ul className="detalle__meta">
+            {meta.map((dato) => (
+              <li key={dato}>{dato}</li>
+            ))}
+          </ul>
+        )}
+      </header>
 
-          {meta.length > 0 && (
-            <ul className="trago-card__meta">
-              {meta.map((dato) => (
-                <li key={dato}>{dato}</li>
+      <div className="detalle__grid">
+        {ingredientes.length > 0 && (
+          <section className="detalle__seccion">
+            <h2>Ingredientes</h2>
+            <ul className="detalle__ingredientes">
+              {ingredientes.map((ing) => (
+                <li key={ing.nombre}>
+                  <Fleur className="detalle__fleur" />
+                  <span>{ing.medida ? `${ing.nombre} — ${ing.medida}` : ing.nombre}</span>
+                </li>
               ))}
             </ul>
-          )}
+          </section>
+        )}
 
-          {ingredientes.length > 0 && (
-            <section className="detalle__seccion">
-              <h3>Ingredientes</h3>
-              <ul className="detalle__ingredientes">
-                {ingredientes.map((ing) => (
-                  <li key={ing.nombre}>
-                    <span className="detalle__medida">{ing.medida}</span>
-                    <span>{ing.nombre}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {strInstructions && (
-            <section className="detalle__seccion">
-              <h3>Preparación</h3>
-              <p className="detalle__preparacion">{strInstructions}</p>
-            </section>
-          )}
-        </div>
+        {strInstructions && (
+          <section className="detalle__seccion">
+            <h2>Preparación</h2>
+            <p className="detalle__preparacion capitular">{strInstructions}</p>
+          </section>
+        )}
       </div>
-    </div>
+    </article>
   );
 };
 

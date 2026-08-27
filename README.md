@@ -70,8 +70,9 @@ src/
 estado de error con botón *Reintentar*, un estado vacío (inicial o "sin
 resultados"), o la grilla de `<Trago>` dentro de `<ConteinerTragos>`.
 
-Cada tarjeta es un botón: al clickearla se abre `<TragoDetalle>`, un modal con
-la imagen grande, los ingredientes con sus medidas y la preparación.
+Cada tarjeta es un botón: al clickearla `App` muestra `<TragoDetalle>` a pantalla
+completa (imagen grande, ingredientes con sus medidas y preparación), con
+"Volver a la carta". No hay router: es un cambio de vista en el estado de `App`.
 
 ## Deploy en Vercel
 
