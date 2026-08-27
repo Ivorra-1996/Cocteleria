@@ -1,70 +1,61 @@
-# Getting Started with Create React App
+# Coctelería "El Pipex"
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Buscador de tragos hecho con React. Consume la API pública de
+[TheCocktailDB](https://www.thecocktaildb.com/api.php) y muestra los resultados
+como tarjetas con imagen, instrucciones, recipiente, categoría y tipo de bebida.
 
-## Available Scripts
+Parcial 2 de Interfaces de Usuario.
 
-In the project directory, you can run:
+## Stack
 
-### `npm start`
+- React 17 + Create React App (`react-scripts` 5.0.1 / Webpack 5)
+- Bootstrap 5.1.3 (por CDN, en `public/index.html`)
+- Testing: Jest + React Testing Library
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## Requisitos
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+- Node.js 18 o superior
+- npm
 
-### `npm test`
+## Puesta en marcha
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```bash
+npm install     # instalar dependencias
+npm start       # servidor de desarrollo en http://localhost:3000
+```
 
-### `npm run build`
+## Scripts
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+| Comando | Qué hace |
+|---|---|
+| `npm start` | Servidor de desarrollo con recarga en caliente. |
+| `npm run build` | Build de producción optimizado en `build/`. |
+| `npm test` | Tests en modo watch interactivo. |
+| `npx react-scripts test --watchAll=false` | Una sola corrida de tests (CI). |
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Cómo funciona la búsqueda
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Todo el estado vive en `src/App.js`. La función `consultarApi` arma la URL
+`https://www.thecocktaildb.com/api/json/v1/1/search.php?<clave>=<valor>`:
 
-### `npm run eject`
+- **Por nombre** (`?s=`): el campo de texto del formulario.
+- **Por primera letra** (`?f=`): los botones A–Z.
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+La respuesta reemplaza la lista de tragos, que se renderiza mapeando cada
+resultado a un componente `<Trago>`.
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+Componentes en `src/complementos/`:
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+- `Buscador.jsx` — formulario de búsqueda + botones por letra.
+- `ConteinerTragos.jsx` — contenedor flex de las tarjetas.
+- `Trago.jsx` — tarjeta de un trago.
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+## Deploy en Vercel
 
-## Learn More
+SPA estático, sin backend ni variables de entorno. Vercel autodetecta Create
+React App: build `npm run build`, carpeta de salida `build/`. No hace falta
+`vercel.json`.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+1. Subir el repositorio a GitHub.
+2. En [vercel.com](https://vercel.com) → **New Project** → importar el repo.
+3. **Deploy** (la configuración se detecta sola).
