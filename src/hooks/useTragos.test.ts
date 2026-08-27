@@ -4,10 +4,14 @@ import type { Cocktail } from '../types/cocktail';
 import { useTragos } from './useTragos';
 
 // Vitest sube el vi.mock por encima de los imports.
-vi.mock('../api/cocktails', () => ({ buscarTragos: vi.fn() }));
-import { buscarTragos } from '../api/cocktails';
+vi.mock('../api/cocktails', () => ({
+  buscarTragos: vi.fn(),
+  filtrarPorIngrediente: vi.fn(),
+}));
+import { buscarTragos, filtrarPorIngrediente } from '../api/cocktails';
 
 const mock = vi.mocked(buscarTragos);
+const mockIng = vi.mocked(filtrarPorIngrediente);
 
 function trago(id: string): Cocktail {
   return {
@@ -23,6 +27,7 @@ function trago(id: string): Cocktail {
 
 beforeEach(() => {
   mock.mockReset();
+  mockIng.mockReset();
 });
 
 describe('useTragos', () => {
@@ -125,5 +130,22 @@ describe('useTragos', () => {
       result.current.reintentar();
     });
     expect(mock).not.toHaveBeenCalled();
+  });
+
+  test('buscarPorIngrediente usa filter.php y reintentar repite eso', async () => {
+    mockIng.mockResolvedValue([trago('1')]);
+    const { result } = renderHook(() => useTragos());
+
+    await act(async () => {
+      await result.current.buscarPorIngrediente('Gin');
+    });
+    expect(mockIng).toHaveBeenCalledWith('Gin');
+    expect(result.current.tragos).toHaveLength(1);
+
+    mockIng.mockClear();
+    await act(async () => {
+      result.current.reintentar();
+    });
+    await waitFor(() => expect(mockIng).toHaveBeenCalledWith('Gin'));
   });
 });

@@ -1,39 +1,37 @@
 import { useCallback, useRef, useState } from 'react';
-import { buscarTragos } from '../api/cocktails';
+import { buscarTragos, filtrarPorIngrediente } from '../api/cocktails';
 import type { Cocktail, SearchType } from '../types/cocktail';
 
 export interface UseTragos {
   tragos: Cocktail[];
   cargando: boolean;
   error: string | null;
-  /** `true` una vez que se lanzó al menos una búsqueda. */
+  /** `true` una vez que se lanzó al menos una consulta. */
   haBuscado: boolean;
   buscar: (tipo: SearchType, valor: string) => Promise<void>;
-  /** Reintenta la última búsqueda (para el estado de error). */
+  buscarPorIngrediente: (ingrediente: string) => Promise<void>;
+  /** Reintenta la última consulta (para el estado de error). */
   reintentar: () => void;
 }
 
 /**
- * Maneja el estado de la búsqueda de tragos: lista de resultados, bandera de
- * carga y mensaje de error. Toda la conversación con la API pasa por acá.
+ * Estado de la lista de tragos: resultados, carga y error. Toda la conversación
+ * con la API pasa por `correr`, que centraliza el manejo de estado.
  */
 export function useTragos(): UseTragos {
   const [tragos, setTragos] = useState<Cocktail[]>([]);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [haBuscado, setHaBuscado] = useState(false);
-  const ultima = useRef<{ tipo: SearchType; valor: string } | null>(null);
+  const ultima = useRef<(() => Promise<Cocktail[]>) | null>(null);
 
-  const buscar = useCallback(async (tipo: SearchType, valor: string) => {
-    const termino = valor.trim();
-    if (termino === '') return;
-
-    ultima.current = { tipo, valor: termino };
+  const correr = useCallback(async (fetcher: () => Promise<Cocktail[]>) => {
+    ultima.current = fetcher;
     setCargando(true);
     setError(null);
     setHaBuscado(true);
     try {
-      setTragos(await buscarTragos(tipo, termino));
+      setTragos(await fetcher());
     } catch (e) {
       setTragos([]);
       setError(e instanceof Error ? e.message : 'No se pudo consultar la API.');
@@ -42,11 +40,23 @@ export function useTragos(): UseTragos {
     }
   }, []);
 
-  const reintentar = useCallback(() => {
-    if (ultima.current) {
-      void buscar(ultima.current.tipo, ultima.current.valor);
-    }
-  }, [buscar]);
+  const buscar = useCallback(
+    (tipo: SearchType, valor: string) => {
+      const t = valor.trim();
+      if (!t) return Promise.resolve();
+      return correr(() => buscarTragos(tipo, t));
+    },
+    [correr],
+  );
 
-  return { tragos, cargando, error, haBuscado, buscar, reintentar };
+  const buscarPorIngrediente = useCallback(
+    (ingrediente: string) => correr(() => filtrarPorIngrediente(ingrediente)),
+    [correr],
+  );
+
+  const reintentar = useCallback(() => {
+    if (ultima.current) void correr(ultima.current);
+  }, [correr]);
+
+  return { tragos, cargando, error, haBuscado, buscar, buscarPorIngrediente, reintentar };
 }

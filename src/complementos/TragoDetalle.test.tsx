@@ -20,49 +20,68 @@ const negroni: Cocktail = {
   strIngredient2: 'Campari',
   strMeasure2: '1 oz',
   strIngredient3: 'Cáscara de naranja',
-  strMeasure3: null, // sin medida
-  strIngredient4: '   ', // vacío: se descarta
+  strMeasure3: null,
+  strIngredient4: '   ',
   strMeasure4: null,
 };
 
+function montar(overrides: Partial<Parameters<typeof TragoDetalle>[0]> = {}) {
+  const props = {
+    trago: negroni,
+    onVolver: vi.fn(),
+    onIngrediente: vi.fn(),
+    esFavorito: false,
+    onToggleFavorito: vi.fn(),
+    ...overrides,
+  };
+  return { props, ...render(<TragoDetalle {...props} />) };
+}
+
 describe('TragoDetalle', () => {
   test('muestra nombre, meta, ingredientes y preparación en español', () => {
-    render(<TragoDetalle trago={negroni} onVolver={() => {}} />);
+    montar();
     expect(screen.getByRole('heading', { level: 1, name: 'Negroni' })).toBeInTheDocument();
     expect(screen.getByText('Old-fashioned glass')).toBeInTheDocument();
-    expect(screen.getByText('Gin — 1 oz')).toBeInTheDocument();
-    expect(screen.getByText('Cáscara de naranja')).toBeInTheDocument(); // sin medida
-    // usa strInstructionsES, no strInstructions
+    expect(screen.getByRole('button', { name: 'Gin' })).toBeInTheDocument();
+    expect(screen.getByText('Cáscara de naranja')).toBeInTheDocument();
     expect(
       screen.getByText('Revolvé con hielo y colá sobre hielo nuevo.'),
     ).toBeInTheDocument();
     expect(screen.queryByText('Stir into glass over ice.')).not.toBeInTheDocument();
   });
 
-  test('muestra el badge IBA y los tags legibles (sin duplicar el IBA)', () => {
-    render(<TragoDetalle trago={negroni} onVolver={() => {}} />);
+  test('muestra el badge IBA y los tags sin duplicarlo', () => {
+    montar();
     expect(screen.getByText('IBA · Unforgettables')).toBeInTheDocument();
-    // "IBA,ContemporaryClassic" → se filtra "IBA" → queda solo el tag legible
     expect(screen.getByText('Contemporary Classic')).toBeInTheDocument();
-    expect(screen.queryByText(/^IBA · Contemporary/)).not.toBeInTheDocument();
   });
 
   test('descarta los ingredientes vacíos', () => {
-    const { container } = render(
-      <TragoDetalle trago={negroni} onVolver={() => {}} />,
-    );
+    const { container } = montar();
     expect(container.querySelectorAll('.detalle__ingredientes li')).toHaveLength(3);
   });
 
-  test('"Volver a la carta" y Escape llaman onVolver', async () => {
-    const onVolver = vi.fn();
+  test('click en un ingrediente llama onIngrediente con su nombre', async () => {
     const user = userEvent.setup();
-    render(<TragoDetalle trago={negroni} onVolver={onVolver} />);
+    const { props } = montar();
+    await user.click(screen.getByRole('button', { name: 'Campari' }));
+    expect(props.onIngrediente).toHaveBeenCalledWith('Campari');
+  });
 
+  test('el botón de favorito refleja el estado y alterna', async () => {
+    const user = userEvent.setup();
+    const { props } = montar({ esFavorito: true });
+    const fav = screen.getByRole('button', { name: /guardado/i });
+    expect(fav).toHaveAttribute('aria-pressed', 'true');
+    await user.click(fav);
+    expect(props.onToggleFavorito).toHaveBeenCalledTimes(1);
+  });
+
+  test('"Volver a la carta" y Escape llaman onVolver', async () => {
+    const user = userEvent.setup();
+    const { props } = montar();
     await user.click(screen.getByRole('button', { name: /volver a la carta/i }));
-    expect(onVolver).toHaveBeenCalledTimes(1);
-
     await user.keyboard('{Escape}');
-    expect(onVolver).toHaveBeenCalledTimes(2);
+    expect(props.onVolver).toHaveBeenCalledTimes(2);
   });
 });

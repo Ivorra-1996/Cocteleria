@@ -22,25 +22,29 @@ App de una sola página para buscar tragos ("Coctelería La Cripta") sobre la AP
 pública de TheCocktailDB. El flujo está partido en capas:
 
 **`src/api/cocktails.ts` — acceso a la API.** `buscarTragos(tipo, valor)`
-(`search.php`, `'s'` por nombre / `'f'` por primera letra) y `buscarAlAzar()`
-(`random.php` → un `Cocktail` o `null`). Ambas pasan por `pedir()`: codifica,
-tira `Error` si el HTTP falla, devuelve `[]` con `drinks: null`.
+(`search.php`), `filtrarPorIngrediente(nombre)` (`filter.php?i=` → objetos
+**"lite"**: sólo `strDrink`/`strDrinkThumb`/`idDrink`), `buscarPorId(id)`
+(`lookup.php?i=` → hidrata un lite), `buscarAlAzar()` (`random.php`). Todas por
+`pedir()`: tira `Error` si el HTTP falla, `[]` con `drinks: null`.
 
-**`src/hooks/useTragos.ts` — estado de la búsqueda.** Expone
-`{ tragos, cargando, error, haBuscado, buscar, reintentar }`. `buscar` ignora
-términos vacíos, maneja `cargando`/`error` (`try/finally`) y recuerda la última
-consulta en un `ref` para `reintentar`.
+**`src/hooks/useTragos.ts`** — `{ tragos, cargando, error, haBuscado, buscar,
+buscarPorIngrediente, reintentar }`. `correr(fetcher)` centraliza estado y
+guarda el `fetcher` en un `ref` para `reintentar`.
 
-**`src/hooks/useDebounce.ts`** — `useDebounce(valor, ms=350)` para la búsqueda
-en vivo.
+**`src/hooks/useDebounce.ts`** — `useDebounce(valor, ms=350)` (búsqueda en vivo).
+**`src/hooks/useFavoritos.ts`** — `{ favoritos, esFavorito, alternar }`
+persistido en `localStorage` (`la-cripta:favoritos`), tolera modo privado.
 
-**`src/App.tsx` — composición.** Estado local: `termino`, `detalle`,
-`cargandoAzar`, `stickyVisible`. Efectos: (1) `useDebounce(termino)` → `buscar('s', …)`
-en vivo mientras se tipea; (2) `IntersectionObserver` sobre un centinela bajo el
-encabezado → muestra `<BarraSticky>`. `tragoAlAzar()` llama `buscarAlAzar` y abre
-el detalle. Si hay `detalle` muestra `<TragoDetalle>` **en vez de** la
-búsqueda/grilla (no hay router; el estado de `useTragos` no se pierde). El
-`<Pie>` va siempre.
+**`src/App.tsx` — composición.** Estado: `termino`, `detalle`, `vista`
+(`'buscar'|'favoritos'`), `cargandoAzar`, `stickyVisible`.
+- **Deep-link**: `leerURL`/`escribirURL` (module scope) mapean estado ↔ URL
+  (`?q=` nombre, `?letra=` letra, `?ing=` ingrediente, `#trago/<id>` detalle,
+  `#favoritos`). `aplicarURL` corre al montar y en `popstate` (back/forward).
+  `escribirURL` usa `replaceState` para la búsqueda en vivo, `pushState` para
+  acciones (abrir detalle, letra, ingrediente).
+- `abrirDetalle(trago)` hidrata con `buscarPorId` si el objeto es "lite".
+- Si hay `detalle` → `<TragoDetalle>`; si `vista==='favoritos'` → grilla de
+  favoritos; si no → búsqueda. El `<Pie>` va siempre.
 
 **`src/types/cocktail.ts` — tipos + helpers.** `Cocktail` (índice
 `strIngredient${number}`/`strMeasure${number}` para los 15 pares; campos de
@@ -50,9 +54,9 @@ opcionales), `SearchType`, `CocktailSearchResponse`. Helpers: `ingredientesDe`,
 `strTags` y separa CamelCase). Importar desde acá.
 
 **Componentes — `src/complementos/`** (sin estado propio salvo el form):
-- `Buscador.tsx` — `<form role="search">` + botón "Trago de la casa" (`onAzar`) +
-  chips A–Z de `'abc...z'.split('')` (al clickear una letra limpia `termino`).
-  Los chips no llevan `aria-label` (su texto es la letra; un test lo asume).
+- `Buscador.tsx` — `<form role="search">` + botones "Trago de la casa" (`onAzar`)
+  y "Mis tragos" (`onMisTragos`) + chips A–Z de `'abc...z'.split('')` (al clickear
+  una letra limpia `termino`). Los chips no llevan `aria-label` (un test lo asume).
 - `BarraSticky.tsx` — barra fija que aparece (`visible`) al scrollear: wordmark
   mini + campo de búsqueda compacto atado al mismo `termino`.
 - `Pie.tsx` — footer con orla + crédito a TheCocktailDB + link al repo.
@@ -61,11 +65,12 @@ opcionales), `SearchType`, `CocktailSearchResponse`. Helpers: `ingredientesDe`,
   clickeable → `onAbrir(trago)`). `.trago-card__arte` con `clip-path: var(--arco)`
   (arco ojival) sobre `<img>` (`object-fit: cover`, `width/height` +
   `loading="lazy"`) o, sin foto, un `IconoCopa`; `ArcoLinea` dorada encima.
-- `TragoDetalle.tsx` — vista de detalle **a pantalla completa** (no modal):
-  "‹ Volver a la carta" (o Escape) llama `onVolver`; hero con filigranas de
-  esquina + arco + crédito de foto, título + badge IBA + tags + orla, grilla de
-  2 columnas (Ingredientes con viñeta de flor / Preparación con capitular, en
-  español vía `instruccionesDe`, + link a video si hay) que colapsa a 1 en ≤640px.
+- `TragoDetalle.tsx` — detalle **a pantalla completa** (no modal): fila superior
+  "‹ Volver a la carta" + botón favorito (`onToggleFavorito` / `esFavorito`); al
+  montar enfoca "Volver" y hace `scrollTo(0,0)`; Escape también vuelve. Hero con
+  filigranas + arco + crédito de foto; título + badge IBA + tags + orla; grilla de
+  2 columnas — los **ingredientes son botones** (`onIngrediente(nombre)`),
+  Preparación con capitular (español vía `instruccionesDe`) + link a video si hay.
 - `iconos.tsx` — SVG inline decorativos (`aria-hidden`): íconos (`IconoLupa`,
   `IconoCopa`, `IconoAlerta`, `IconoChevron`) y ornamento gótico (`ArcoLinea`,
   `Orla`, `Tracer`, `Filigrana`, `Fleur`). No usar emojis. Color por `currentColor`.

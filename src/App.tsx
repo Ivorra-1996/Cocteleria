@@ -5,11 +5,48 @@ import ConteinerTragos from './complementos/ConteinerTragos';
 import Pie from './complementos/Pie';
 import Trago from './complementos/Trago';
 import TragoDetalle from './complementos/TragoDetalle';
-import { IconoAlerta, IconoCopa, Orla, Tracer } from './complementos/iconos';
-import { buscarAlAzar } from './api/cocktails';
+import { IconoAlerta, IconoChevron, IconoCopa, Orla, Tracer } from './complementos/iconos';
+import { buscarAlAzar, buscarPorId } from './api/cocktails';
 import { useDebounce } from './hooks/useDebounce';
+import { useFavoritos } from './hooks/useFavoritos';
 import { useTragos } from './hooks/useTragos';
 import type { Cocktail } from './types/cocktail';
+
+type Vista = 'buscar' | 'favoritos';
+
+interface EstadoURL {
+  q: string;
+  letra: string;
+  ing: string;
+  tragoId: string | null;
+  fav: boolean;
+}
+
+function leerURL(): EstadoURL {
+  const p = new URLSearchParams(location.search);
+  const m = /^#trago\/(\d+)/.exec(location.hash);
+  return {
+    q: p.get('q') ?? '',
+    letra: p.get('letra') ?? '',
+    ing: p.get('ing') ?? '',
+    tragoId: m ? m[1] : null,
+    fav: location.hash === '#favoritos',
+  };
+}
+
+function escribirURL(e: Partial<EstadoURL>, reemplazar = false) {
+  const actual = leerURL();
+  const s = { ...actual, ...e };
+  const p = new URLSearchParams();
+  if (s.q) p.set('q', s.q);
+  else if (s.letra) p.set('letra', s.letra);
+  else if (s.ing) p.set('ing', s.ing);
+  let hash = '';
+  if (s.tragoId) hash = `#trago/${s.tragoId}`;
+  else if (s.fav) hash = '#favoritos';
+  const url = `${location.pathname}${p.toString() ? `?${p}` : ''}${hash}`;
+  history[reemplazar ? 'replaceState' : 'pushState'](null, '', url);
+}
 
 function SkeletonGrilla() {
   return (
@@ -26,47 +63,119 @@ function SkeletonGrilla() {
 }
 
 function App() {
-  const { tragos, cargando, error, haBuscado, buscar, reintentar } = useTragos();
+  const { tragos, cargando, error, haBuscado, buscar, buscarPorIngrediente, reintentar } =
+    useTragos();
+  const { favoritos, esFavorito, alternar } = useFavoritos();
   const [termino, setTermino] = useState('');
   const [detalle, setDetalle] = useState<Cocktail | null>(null);
+  const [vista, setVista] = useState<Vista>('buscar');
   const [cargandoAzar, setCargandoAzar] = useState(false);
   const [stickyVisible, setStickyVisible] = useState(false);
   const centinelaRef = useRef<HTMLDivElement>(null);
 
-  // Búsqueda en vivo (con retardo) al tipear en el campo por nombre.
+  // ---- Deep-link: la URL refleja búsqueda + trago abierto ----
+  const aplicarURL = useCallback(async () => {
+    const { q, letra, ing, tragoId, fav } = leerURL();
+    setVista(fav ? 'favoritos' : 'buscar');
+    if (q) {
+      setTermino(q);
+      void buscar('s', q);
+    } else if (letra) {
+      void buscar('f', letra);
+    } else if (ing) {
+      void buscarPorIngrediente(ing);
+    }
+    if (tragoId) {
+      setDetalle(await buscarPorId(tragoId).catch(() => null));
+    } else {
+      setDetalle(null);
+    }
+  }, [buscar, buscarPorIngrediente]);
+
+  useEffect(() => {
+    void aplicarURL();
+    const onPop = () => void aplicarURL();
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [aplicarURL]);
+
+  // ---- Búsqueda en vivo (con retardo) ----
   const terminoDebounced = useDebounce(termino, 350);
   useEffect(() => {
     const t = terminoDebounced.trim();
-    if (t) buscar('s', t);
+    if (!t) return;
+    void buscar('s', t);
+    escribirURL({ q: t, letra: '', ing: '' }, true);
   }, [terminoDebounced, buscar]);
 
-  // La barra sticky aparece cuando el encabezado sale de pantalla.
+  // ---- Barra sticky ----
   useEffect(() => {
     const el = centinelaRef.current;
     if (!el) {
       setStickyVisible(false);
       return;
     }
-    const obs = new IntersectionObserver(([entrada]) =>
-      setStickyVisible(!entrada.isIntersecting),
-    );
+    const obs = new IntersectionObserver(([e]) => setStickyVisible(!e.isIntersecting));
     obs.observe(el);
     return () => obs.disconnect();
-  }, [detalle]);
+  }, [detalle, vista]);
+
+  const abrirDetalle = useCallback(async (trago: Cocktail) => {
+    // Los resultados de filter.php vienen "lite" (sin instrucciones): hidratamos por id.
+    const esLite = (trago as { strInstructions?: unknown }).strInstructions === undefined;
+    const completo = esLite ? await buscarPorId(trago.idDrink).catch(() => trago) : trago;
+    if (!completo) return;
+    setDetalle(completo);
+    escribirURL({ tragoId: completo.idDrink });
+  }, []);
+
+  const cerrarDetalle = useCallback(() => {
+    setDetalle(null);
+    escribirURL({ tragoId: undefined }, true);
+  }, []);
+
+  const onBuscar = useCallback(
+    (tipo: 's' | 'f', valor: string) => {
+      void buscar(tipo, valor);
+      escribirURL(tipo === 's' ? { q: valor, letra: '', ing: '' } : { letra: valor, q: '', ing: '' });
+    },
+    [buscar],
+  );
 
   const tragoAlAzar = useCallback(async () => {
     setCargandoAzar(true);
     try {
       const t = await buscarAlAzar();
-      if (t) setDetalle(t);
+      if (t) void abrirDetalle(t);
     } catch {
-      /* el botón vuelve a habilitarse; el usuario puede reintentar */
+      /* el botón vuelve a habilitarse */
     } finally {
       setCargandoAzar(false);
     }
+  }, [abrirDetalle]);
+
+  const porIngrediente = useCallback(
+    (nombre: string) => {
+      setDetalle(null);
+      setVista('buscar');
+      setTermino('');
+      void buscarPorIngrediente(nombre);
+      escribirURL({ ing: nombre, q: '', letra: '', tragoId: undefined });
+    },
+    [buscarPorIngrediente],
+  );
+
+  const irAFavoritos = useCallback(() => {
+    setVista('favoritos');
+    escribirURL({ fav: true, q: '', letra: '', ing: '' });
   }, []);
 
-  function contenido() {
+  const volverDeFavoritos = useCallback(() => {
+    setVista('buscar');
+    escribirURL({ fav: false }, true);
+  }, []);
+
+  function resultados() {
     if (cargando) return <SkeletonGrilla />;
 
     if (error) {
@@ -105,7 +214,7 @@ function App() {
         </p>
         <ConteinerTragos>
           {tragos.map((trago) => (
-            <Trago key={trago.idDrink} trago={trago} onAbrir={setDetalle} />
+            <Trago key={trago.idDrink} trago={trago} onAbrir={abrirDetalle} />
           ))}
         </ConteinerTragos>
       </>
@@ -124,14 +233,48 @@ function App() {
       </svg>
 
       {detalle ? (
-        <TragoDetalle trago={detalle} onVolver={() => setDetalle(null)} />
+        <TragoDetalle
+          trago={detalle}
+          onVolver={cerrarDetalle}
+          onIngrediente={porIngrediente}
+          esFavorito={esFavorito(detalle.idDrink)}
+          onToggleFavorito={() => alternar(detalle)}
+        />
+      ) : vista === 'favoritos' ? (
+        <section className="favoritos">
+          <button type="button" className="detalle__volver" onClick={volverDeFavoritos}>
+            <IconoChevron />
+            Volver a la búsqueda
+          </button>
+          <header className="encabezado">
+            <div className="encabezado__inner">
+              <h1 className="encabezado__wordmark encabezado__wordmark--chico">Mis tragos</h1>
+              <div className="orla">
+                <Orla />
+              </div>
+            </div>
+          </header>
+          {favoritos.length === 0 ? (
+            <div className="estado">
+              <IconoCopa className="estado__icono" />
+              <p className="estado__titulo">Todavía no guardaste ninguno</p>
+              <p>Abrí un trago y tocá el corazón para sumarlo acá.</p>
+            </div>
+          ) : (
+            <ConteinerTragos>
+              {favoritos.map((trago) => (
+                <Trago key={trago.idDrink} trago={trago} onAbrir={abrirDetalle} />
+              ))}
+            </ConteinerTragos>
+          )}
+        </section>
       ) : (
         <>
           <BarraSticky
             visible={stickyVisible}
             termino={termino}
             onTerminoChange={setTermino}
-            onBuscar={buscar}
+            onBuscar={onBuscar}
             deshabilitado={cargando}
           />
 
@@ -151,14 +294,16 @@ function App() {
           <Buscador
             termino={termino}
             onTerminoChange={setTermino}
-            onBuscar={buscar}
+            onBuscar={onBuscar}
             onAzar={tragoAlAzar}
+            onMisTragos={irAFavoritos}
+            cantidadFavoritos={favoritos.length}
             deshabilitado={cargando}
             cargandoAzar={cargandoAzar}
           />
 
           <main className="zona-resultados" aria-live="polite" aria-busy={cargando}>
-            {contenido()}
+            {resultados()}
           </main>
         </>
       )}

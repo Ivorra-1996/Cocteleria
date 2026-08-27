@@ -144,6 +144,10 @@ img {
   text-shadow: 0 0 32px rgba(217, 164, 65, 0.22);
 }
 
+.encabezado__wordmark--chico {
+  font-size: clamp(2rem, 7vw, 3rem);
+}
+
 .encabezado__tagline {
   margin: var(--space-3) 0 0;
   font-style: italic;
@@ -285,6 +289,13 @@ img {
 .btn--fantasma:hover:not(:disabled) {
   filter: none;
   background: rgba(217, 164, 65, 0.12);
+}
+
+.buscador__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
 }
 
 /* ---------- Barra sticky ---------- */

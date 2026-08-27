@@ -1,21 +1,39 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Cocktail } from '../types/cocktail';
 import { ingredientesDe, instruccionesDe, tagsDe } from '../types/cocktail';
-import { ArcoLinea, Filigrana, Fleur, IconoChevron, IconoCopa, Orla } from './iconos';
+import {
+  ArcoLinea,
+  Filigrana,
+  Fleur,
+  IconoChevron,
+  IconoCopa,
+  IconoCorazon,
+  Orla,
+} from './iconos';
 
 interface TragoDetalleProps {
   trago: Cocktail;
   onVolver: () => void;
+  onIngrediente: (nombre: string) => void;
+  esFavorito: boolean;
+  onToggleFavorito: () => void;
 }
 
-const TragoDetalle = ({ trago, onVolver }: TragoDetalleProps) => {
+const TragoDetalle = ({
+  trago,
+  onVolver,
+  onIngrediente,
+  esFavorito,
+  onToggleFavorito,
+}: TragoDetalleProps) => {
+  const volverRef = useRef<HTMLButtonElement>(null);
+
   const { strDrink, strAlcoholic, strCategory, strDrinkThumb, strGlass, strIBA, strVideo } = trago;
   const meta = [strGlass, strCategory, strAlcoholic].filter(Boolean) as string[];
   const ingredientes = ingredientesDe(trago);
   const preparacion = instruccionesDe(trago);
   const credito = trago.strImageAttribution?.trim();
 
-  // Tags, sin los que ya dice el badge IBA.
   const iba = strIBA?.toLowerCase() ?? '';
   const tags = tagsDe(trago).filter(
     (t) => t.toLowerCase() !== 'iba' && !iba.includes(t.toLowerCase()),
@@ -23,6 +41,7 @@ const TragoDetalle = ({ trago, onVolver }: TragoDetalleProps) => {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    volverRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onVolver();
     };
@@ -32,10 +51,21 @@ const TragoDetalle = ({ trago, onVolver }: TragoDetalleProps) => {
 
   return (
     <article className="detalle">
-      <button type="button" className="detalle__volver" onClick={onVolver}>
-        <IconoChevron />
-        Volver a la carta
-      </button>
+      <div className="detalle__top">
+        <button ref={volverRef} type="button" className="detalle__volver" onClick={onVolver}>
+          <IconoChevron />
+          Volver a la carta
+        </button>
+        <button
+          type="button"
+          className={`detalle__fav${esFavorito ? ' detalle__fav--activo' : ''}`}
+          onClick={onToggleFavorito}
+          aria-pressed={esFavorito}
+        >
+          <IconoCorazon fill={esFavorito ? 'currentColor' : 'none'} />
+          {esFavorito ? 'Guardado' : 'Guardar'}
+        </button>
+      </div>
 
       <div className="detalle__hero">
         <Filigrana className="filis filis--tl" />
@@ -78,9 +108,7 @@ const TragoDetalle = ({ trago, onVolver }: TragoDetalleProps) => {
             ))}
           </ul>
         )}
-        {tags.length > 0 && (
-          <p className="detalle__tags">{tags.join(' · ')}</p>
-        )}
+        {tags.length > 0 && <p className="detalle__tags">{tags.join(' · ')}</p>}
       </header>
 
       <div className="detalle__grid">
@@ -91,7 +119,16 @@ const TragoDetalle = ({ trago, onVolver }: TragoDetalleProps) => {
               {ingredientes.map((ing) => (
                 <li key={ing.nombre}>
                   <Fleur className="detalle__fleur" />
-                  <span>{ing.medida ? `${ing.nombre} — ${ing.medida}` : ing.nombre}</span>
+                  <span>
+                    <button
+                      type="button"
+                      className="detalle__ing"
+                      onClick={() => onIngrediente(ing.nombre)}
+                    >
+                      {ing.nombre}
+                    </button>
+                    {ing.medida ? ` — ${ing.medida}` : ''}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -103,12 +140,7 @@ const TragoDetalle = ({ trago, onVolver }: TragoDetalleProps) => {
             <h2>Preparación</h2>
             <p className="detalle__preparacion capitular">{preparacion}</p>
             {strVideo && (
-              <a
-                className="detalle__video"
-                href={strVideo}
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a className="detalle__video" href={strVideo} target="_blank" rel="noreferrer">
                 Ver en video ↗
               </a>
             )}

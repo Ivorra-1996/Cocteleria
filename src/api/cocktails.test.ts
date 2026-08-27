@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { buscarAlAzar, buscarTragos } from './cocktails';
+import { buscarAlAzar, buscarPorId, buscarTragos, filtrarPorIngrediente } from './cocktails';
 
 function mockFetch(respuesta: Partial<Response> & { json?: () => Promise<unknown> }) {
   vi.stubGlobal(
@@ -56,4 +56,22 @@ test('buscarAlAzar devuelve null si no hay trago', async () => {
     vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ drinks: null }) }) as Response),
   );
   await expect(buscarAlAzar()).resolves.toBeNull();
+});
+
+test('filtrarPorIngrediente pega a filter.php?i=', async () => {
+  const fetchSpy = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ drinks: [] }) }) as Response);
+  vi.stubGlobal('fetch', fetchSpy);
+  await filtrarPorIngrediente('Gin');
+  expect(fetchSpy).toHaveBeenCalledWith(expect.stringContaining('/filter.php?i=Gin'));
+});
+
+test('buscarPorId pega a lookup.php?i= y devuelve el trago', async () => {
+  const fetchSpy = vi.fn(async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({ drinks: [{ idDrink: '11003', strDrink: 'Negroni' }] }),
+  }) as Response);
+  vi.stubGlobal('fetch', fetchSpy);
+  await expect(buscarPorId('11003')).resolves.toMatchObject({ strDrink: 'Negroni' });
+  expect(fetchSpy).toHaveBeenCalledWith(expect.stringContaining('/lookup.php?i=11003'));
 });

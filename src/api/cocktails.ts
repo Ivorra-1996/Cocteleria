@@ -12,23 +12,30 @@ async function pedir(url: string): Promise<Cocktail[]> {
 }
 
 /**
- * Busca tragos en TheCocktailDB.
+ * Busca tragos en TheCocktailDB (`search.php`).
  *
  * @param tipo  `'s'` busca por nombre, `'f'` por primera letra.
  * @param valor Texto a buscar (se codifica para la URL).
- * @returns Lista de tragos; `[]` cuando la API no encuentra nada.
- * @throws  `Error` si la respuesta HTTP no es exitosa.
  */
 export function buscarTragos(tipo: SearchType, valor: string): Promise<Cocktail[]> {
   return pedir(`${API}/search.php?${tipo}=${encodeURIComponent(valor)}`);
 }
 
 /**
- * Trae un trago al azar (`random.php`).
- *
- * @returns El trago, o `null` si la API no devuelve ninguno.
- * @throws  `Error` si la respuesta HTTP no es exitosa.
+ * Tragos que contienen un ingrediente (`filter.php?i=`).
+ * OJO: la API devuelve objetos "lite" (sólo `strDrink`, `strDrinkThumb`, `idDrink`).
  */
+export function filtrarPorIngrediente(ingrediente: string): Promise<Cocktail[]> {
+  return pedir(`${API}/filter.php?i=${encodeURIComponent(ingrediente)}`);
+}
+
+/** Un trago completo por id (`lookup.php?i=`). Usado para hidratar resultados "lite". */
+export async function buscarPorId(id: string): Promise<Cocktail | null> {
+  const [trago] = await pedir(`${API}/lookup.php?i=${encodeURIComponent(id)}`);
+  return trago ?? null;
+}
+
+/** Un trago al azar (`random.php`). */
 export async function buscarAlAzar(): Promise<Cocktail | null> {
   const [trago] = await pedir(`${API}/random.php`);
   return trago ?? null;

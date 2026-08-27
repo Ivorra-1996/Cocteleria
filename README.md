@@ -7,12 +7,15 @@ Parcial 2 de Interfaces de Usuario.
 
 ## Funcionalidad
 
-- Búsqueda **por nombre** (en vivo, con debounce) o **por primera letra** (A–Z),
-  con contador de resultados.
-- **"Trago de la casa"**: abre el detalle de un cóctel al azar (`random.php`).
-- **Detalle a pantalla completa**: imagen grande, ingredientes con sus medidas,
-  preparación (en español cuando la API la trae), badge IBA, tags y crédito de foto.
-- Barra de búsqueda **sticky** al scrollear; estados de carga (skeleton), vacío y error.
+- Búsqueda **por nombre** (en vivo, con debounce), **por letra** (A–Z) o
+  **por ingrediente** (click en un ingrediente del detalle), con contador.
+- **"Trago de la casa"**: detalle de un cóctel al azar (`random.php`).
+- **Detalle a pantalla completa**: imagen, ingredientes clickeables con medidas,
+  preparación (en español cuando la API la trae), badge IBA, tags, crédito de foto.
+- **Favoritos** en `localStorage` + vista "Mis tragos".
+- **URLs compartibles**: la búsqueda y el trago abierto quedan en la URL
+  (`?q=`, `?ing=`, `#trago/<id>`); refrescar o compartir el link restaura el estado.
+- Barra de búsqueda **sticky** al scrollear; estados de carga, vacío y error.
 
 ## Stack
 
