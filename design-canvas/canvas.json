@@ -1,0 +1,17 @@
+{
+  "artboards": [
+    { "file": "Main.dc.html", "x": 0, "y": 0, "w": 1280, "h": 2040, "is_interactive": true },
+    { "file": "Estados.dc.html", "x": 1400, "y": 0, "w": 1180, "h": 1460 },
+    { "file": "Detalle.dc.html", "x": 2700, "y": 0, "w": 1000, "h": 1240 }
+  ],
+  "annotations": [
+    {
+      "id": "resumen",
+      "x": 0,
+      "y": -132,
+      "w": 620,
+      "text": "La Cripta — coctelería, dirección «cripta / terror gótico».\nPrototipo con datos de muestra (8 tragos). La búsqueda y la fila A–Z filtran en vivo; un clic en la carta abre el detalle. El chip «estado» sobre el artboard fuerza los estados de carga y error."
+    }
+  ],
+  "launch": { "view": "canvas" }
+}

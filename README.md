@@ -1,70 +1,92 @@
-# Getting Started with Create React App
+# Coctelería "La Cripta"
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Buscador de tragos hecho con React + TypeScript. Consume la API pública de
+[TheCocktailDB](https://www.thecocktaildb.com/api.php).
 
-## Available Scripts
+## Funcionalidad
 
-In the project directory, you can run:
+- Búsqueda **por nombre** (en vivo, con debounce), **por letra** (A–Z) o
+  **por ingrediente** (click en un ingrediente del detalle), con contador.
+- **"Trago de la casa"**: detalle de un cóctel al azar (`random.php`).
+- **Detalle a pantalla completa**: imagen, ingredientes clickeables con medidas,
+  preparación (en español cuando la API la trae), badge IBA, tags, crédito de foto.
+- **Favoritos** en `localStorage` + vista "Mis tragos".
+- **URLs compartibles**: la búsqueda y el trago abierto quedan en la URL
+  (`?q=`, `?ing=`, `#trago/<id>`); refrescar o compartir el link restaura el estado.
+- Barra de búsqueda **sticky** al scrollear; estados de carga, vacío y error.
 
-### `npm start`
+## Stack
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+- React 18 + TypeScript
+- [Vite](https://vite.dev/) como bundler y dev server
+- CSS propio con tokens (`src/styles/theme.css`), sin framework. Dirección
+  visual **cripta / gótico**: fuentes UnifrakturCook + Cinzel + EB Garamond
+  (Google Fonts), paleta casi negra con acento ámbar.
+- [Vitest](https://vitest.dev/) + React Testing Library
+- ESLint (config plana, `typescript-eslint`)
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+El sistema de diseño (paleta, tipografía, ornamento, componentes, reglas de
+accesibilidad) está documentado en
+[design-system/la-cripta/MASTER.md](design-system/la-cripta/MASTER.md).
+Los mockups góticos con prototipo clickeable viven en `design-canvas/`.
 
-### `npm test`
+## Requisitos
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- Node.js 18 o superior
+- npm
 
-### `npm run build`
+## Puesta en marcha
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```bash
+npm install     # instalar dependencias
+npm run dev     # dev server en http://localhost:5173
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Scripts
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Dev server con HMR (`npm start` es un alias). |
+| `npm run build` | Chequea tipos (`tsc --noEmit`) y genera el build en `dist/`. |
+| `npm run preview` | Sirve el contenido de `dist/` para revisarlo localmente. |
+| `npm test` | Corre los tests una vez (`npm run test:watch` para modo watch). |
+| `npm run lint` | ESLint sobre todo el proyecto. |
 
-### `npm run eject`
+## Estructura
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+```
+index.html              punto de entrada de Vite (carga /src/main.tsx)
+src/
+  main.tsx               monta <App> en #root
+  App.tsx                composición: búsqueda en vivo, sticky, azar, grilla ↔ detalle
+  types/cocktail.ts      tipos + helpers (ingredientesDe, instruccionesDe, tagsDe)
+  api/cocktails.ts       buscarTragos() + buscarAlAzar()
+  hooks/                 useTragos (estado de búsqueda), useDebounce
+  complementos/          Cabecera, Buscador, Pie, ConteinerTragos, Trago, TragoDetalle, iconos
+  styles/                theme.css (tokens + base), tragos.css (grilla/tarjeta/detalle), body.css (fondo cripta)
+```
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Cómo funciona
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+`api/cocktails.ts` pega a `.../api/json/v1/1/search.php?s=` (nombre),
+`?f=` (primera letra) o `random.php` (al azar). `useTragos` guarda la lista y
+expone `cargando`/`error`/`reintentar`; `App` decide qué mostrar: skeletons,
+estado de error con *Reintentar*, estado vacío, o la grilla de `<Trago>`.
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+Cada tarjeta es un botón: al clickearla `App` muestra `<TragoDetalle>` a pantalla
+completa con "Volver a la carta". No hay router: es un cambio de vista en el
+estado de `App` (el estado de búsqueda no se pierde al volver).
 
-## Learn More
+## Deploy
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+SPA estática, sin backend ni variables de entorno. Salida en `dist/`.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+**Netlify** — el [`netlify.toml`](netlify.toml) ya fija todo (`command`, `publish = "dist"`,
+`NODE_VERSION = "20"` y el fallback SPA), así que sólo hay que importar el repo.
+Ojo: `netlify.toml` manda por sobre lo que esté configurado en la UI.
 
-### Code Splitting
+**Vercel** — autodetecta el preset *Vite* (build `npm run build`, output `dist/`);
+no hace falta config extra.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+En ambos casos el build necesita **Node 18+** (Vite 6). Está fijado en `.nvmrc`,
+`netlify.toml` y `engines` del `package.json`.
