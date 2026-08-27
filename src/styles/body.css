@@ -1,0 +1,4 @@
+.body {
+  background: url('/img/bar1.jpg') no-repeat fixed center center #333;
+  background-size: cover;
+}
